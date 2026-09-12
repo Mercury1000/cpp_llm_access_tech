@@ -1,0 +1,3 @@
+/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/test/build/CMakeFiles/testLLM.dir
+/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/test/build/CMakeFiles/edit_cache.dir
+/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/test/build/CMakeFiles/rebuild_cache.dir

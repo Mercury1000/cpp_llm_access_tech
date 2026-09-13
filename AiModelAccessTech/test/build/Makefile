@@ -129,6 +129,30 @@ testLLM/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/build
 .PHONY : testLLM/fast
 
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.o
+
+# target to build an object file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.o
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.i: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.i
+
+# target to preprocess a source file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.i
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.s: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.s
+
+# target to generate assembly for a file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.s
+
 home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.cpp.o
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.o
 
@@ -153,29 +177,53 @@ home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvid
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.cpp.s
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.cpp.s
 
-home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.o
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.o
+
+# target to build an object file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.o
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.i: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.i
+
+# target to preprocess a source file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.i
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.s: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.s
+
+# target to generate assembly for a file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.s
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.o
 
 # target to build an object file
-home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.o
-.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.o
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o
 
-home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.i: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.i
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.i: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.i
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.i
 
 # target to preprocess a source file
-home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.i
-.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.i
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.i
 
-home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.s: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.s
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.s: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.s
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.s
 
 # target to generate assembly for a file
-home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.s
-.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.s
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.s
 
 testLLM.o: testLLM.cpp.o
 .PHONY : testLLM.o
@@ -210,9 +258,15 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... testLLM"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.o"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.i"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.s"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.o"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.i"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.s"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.o"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.i"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.s"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.o"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.i"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.s"

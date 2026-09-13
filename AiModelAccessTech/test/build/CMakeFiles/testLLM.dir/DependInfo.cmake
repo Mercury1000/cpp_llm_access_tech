@@ -8,8 +8,10 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
+  "/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp" "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.o" "gcc" "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.o.d"
   "/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.cpp" "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.cpp.o" "gcc" "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.cpp.o.d"
-  "/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc" "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.o" "gcc" "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cc.o.d"
+  "/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp" "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.o" "gcc" "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.o.d"
+  "/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp" "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o" "gcc" "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o.d"
   "/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/test/testLLM.cpp" "CMakeFiles/testLLM.dir/testLLM.cpp.o" "gcc" "CMakeFiles/testLLM.dir/testLLM.cpp.o.d"
   )
 

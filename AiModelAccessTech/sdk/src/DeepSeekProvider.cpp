@@ -173,16 +173,15 @@ std::string DeepSeekProvider::sendMessageStream(
   std::string buffer;        // 接收流式响应缓冲区
   bool isError = false;      // 标记响应是否成功
   std::string errmsg;        // 错误信息
-  int statuscode = 0;        // 响应状态码
   bool streamFinish = false; // 标记流式响应是否完成
   std::string fullResponse;  // 完整响应内容
 
   // 设置响应处理器
-  httplib::ResponseHandler resHandler = [&](const httplib::Response &res) {
+  req.response_handler = [&](const httplib::Response &res) {
     if (res.status != 200) {
       isError = true;
       errmsg = " status : " + std::to_string(res.status) + " " + res.body;
-      return false;
+      return false; // 终止请求
     }
     return true; // 继续接收数据
   };

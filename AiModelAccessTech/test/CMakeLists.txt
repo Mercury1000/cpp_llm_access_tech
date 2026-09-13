@@ -12,7 +12,9 @@ add_compile_definitions(CPPHTTPLIB_OPENSSL_SUPPORT)
 # 添加源文件
 add_executable(testLLM testLLM.cpp 
 ../sdk/src/DeepSeekProvider.cpp 
-../sdk/src/util/log.cc)
+../sdk/src/ChatGPTProvider.cpp 
+../sdk/src/GeminiProvider.cpp 
+../sdk/src/util/log.cpp)
 
 # 设置输出目录
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})

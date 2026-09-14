@@ -125,10 +125,24 @@ CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp -o CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.s
 
+CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o: CMakeFiles/testLLM.dir/flags.make
+CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o: /home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp
+CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o: CMakeFiles/testLLM.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/test/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o -MF CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o.d -o CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o -c /home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp
+
+CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp > CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.i
+
+CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp -o CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.s
+
 CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o: CMakeFiles/testLLM.dir/flags.make
 CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o: /home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp
 CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o: CMakeFiles/testLLM.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/test/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/test/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o -MF CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o.d -o CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o -c /home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp
 
 CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.i: cmake_force
@@ -145,6 +159,7 @@ testLLM_OBJECTS = \
 "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.cpp.o" \
 "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.o" \
 "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.o" \
+"CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o" \
 "CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o"
 
 # External object files for target testLLM
@@ -154,12 +169,13 @@ testLLM: CMakeFiles/testLLM.dir/testLLM.cpp.o
 testLLM: CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.cpp.o
 testLLM: CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.o
 testLLM: CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.o
+testLLM: CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o
 testLLM: CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o
 testLLM: CMakeFiles/testLLM.dir/build.make
 testLLM: /usr/lib/x86_64-linux-gnu/libssl.so
 testLLM: /usr/lib/x86_64-linux-gnu/libcrypto.so
 testLLM: CMakeFiles/testLLM.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/test/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Linking CXX executable testLLM"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/test/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Linking CXX executable testLLM"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/testLLM.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

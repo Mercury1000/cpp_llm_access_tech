@@ -1,8 +1,6 @@
 #include "../include/GeminiProvider.h"
-#include <cstddef>
 #include <httplib.h>
 #include <jsoncpp/json/reader.h>
-#include <jsoncpp/json/value.h>
 #include <jsoncpp/json/writer.h>
 
 namespace ai_chat_sdk {
@@ -246,7 +244,7 @@ std::string GeminiProvider::sendMessageStream(
   }
 
   if (!streamFinish) {
-    WRN("stream ended without response.completed");
+    WRN("stream ended without [DONE] marker");
     callback("", true);
   }
 

@@ -201,6 +201,30 @@ home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.s
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.s
 
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.o
+
+# target to build an object file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.i: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.i
+
+# target to preprocess a source file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.i
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.s: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.s
+
+# target to generate assembly for a file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.s
+
 home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.o
 
@@ -267,6 +291,9 @@ help:
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.o"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.i"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.s"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.o"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.i"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.s"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.o"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.i"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.s"

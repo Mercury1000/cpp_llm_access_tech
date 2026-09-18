@@ -113,6 +113,13 @@ bool ChatSDK::initAPIModelProvider(
   // 可选参数
   if (!apiConfig->_endpoint.empty())
     modelParams["endpoint"] = apiConfig->_endpoint;
+  // 可选参数：HTTP代理（host:port 格式，为空表示不走代理）
+  if (!apiConfig->_proxy.empty())
+    modelParams["proxy"] = apiConfig->_proxy;
+
+  // 可选参数：AI推理强度（low/medium/high，为空表示使用模型默认）
+  if (!apiConfig->_reasoningEffort.empty())
+    modelParams["reasoning_effort"] = apiConfig->_reasoningEffort;
 
   if (!_llmManager.initModel(modelname, modelParams)) {
     ERR(" ChatSDK::initAPIModelProvider: initModel {} failed", modelname);

@@ -20,6 +20,18 @@ bool GeminiProvider::initModel(
   } else {
     _endpoint = it->second;
   }
+  // 可选参数：HTTP代理（host:port 格式）
+  it = modelConfig.find("proxy");
+  if (it != modelConfig.end()) {
+    _proxyHost.clear();
+    _proxyPort = 0;
+    parseProxy(it->second, _proxyHost, _proxyPort);
+  }
+  // 可选参数：AI推理强度（low/medium/high）
+  it = modelConfig.find("reasoning_effort");
+  if (it != modelConfig.end()) {
+    _reasoningEffort = it->second;
+  }
   _isAvailable = true;
   INF("GeminiProvider initModel success, endpoint: {}", _endpoint);
   return true;
@@ -66,6 +78,10 @@ std::string GeminiProvider::sendMessage(
   requestBody["messages"] = messageArray;
   requestBody["temperature"] = temperature;
   requestBody["max_tokens"] = max_tokens;
+  // AI推理强度：仅配置时传入（OpenAI 兼容的 reasoning_effort）
+  if (!_reasoningEffort.empty()) {
+    requestBody["reasoning_effort"] = _reasoningEffort;
+  }
 
   Json::StreamWriterBuilder builder;
   builder["indentation"] = "";
@@ -81,7 +97,10 @@ std::string GeminiProvider::sendMessage(
   httplib::Client client(_endpoint.c_str());
   client.set_connection_timeout(30, 0); // 连接超时时间为30秒
   client.set_read_timeout(60, 0);       // 读取超时时间为60秒
-  client.set_proxy("192.168.77.1", 7890);
+  // 代理可配置：仅配置了代理地址和端口时才启用
+  if (!_proxyHost.empty() && _proxyPort > 0) {
+    client.set_proxy(_proxyHost, _proxyPort);
+  }
 
   // 发送POST请求
   auto result = client.Post("/v1beta/openai/chat/completions", headers,
@@ -144,6 +163,10 @@ std::string GeminiProvider::sendMessageStream(
   requestBody["temperature"] = temperature;
   requestBody["max_tokens"] = max_tokens;
   requestBody["stream"] = true;
+  // AI推理强度：仅配置时传入（OpenAI 兼容的 reasoning_effort）
+  if (!_reasoningEffort.empty()) {
+    requestBody["reasoning_effort"] = _reasoningEffort;
+  }
 
   Json::StreamWriterBuilder builder;
   builder["indentation"] = "";
@@ -233,7 +256,10 @@ std::string GeminiProvider::sendMessageStream(
   httplib::Client client(_endpoint.c_str());
   client.set_connection_timeout(30, 0); // 连接超时时间为30秒
   client.set_read_timeout(300, 0);      // 读取超时时间为300秒
-  client.set_proxy("192.168.77.1", 7890);
+  // 代理可配置：仅配置了代理地址和端口时才启用
+  if (!_proxyHost.empty() && _proxyPort > 0) {
+    client.set_proxy(_proxyHost, _proxyPort);
+  }
 
   // 6. 给模型发送请求
   auto result = client.send(req);

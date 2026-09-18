@@ -23,6 +23,18 @@ bool ChatGPTProvider::initModel(
   } else {
     _endpoint = it->second;
   }
+  // 可选参数：HTTP代理（host:port 格式）
+  it = modelConfig.find("proxy");
+  if (it != modelConfig.end()) {
+    _proxyHost.clear();
+    _proxyPort = 0;
+    parseProxy(it->second, _proxyHost, _proxyPort);
+  }
+  // 可选参数：AI推理强度（low/medium/high）
+  it = modelConfig.find("reasoning_effort");
+  if (it != modelConfig.end()) {
+    _reasoningEffort = it->second;
+  }
   _isAvailable = true;
   INF("ChatGPTProvider initModel success, endpoint: {}", _endpoint);
   return true;
@@ -64,9 +76,9 @@ std::string ChatGPTProvider::sendMessage(
     message["content"] = msg._content;
     messageArray.append(message);
   }
-  // 推理等级
+  // 推理等级：配置了推理强度才使用，否则保持 none（不推理）
   Json::Value reasoning;
-  reasoning["effort"] = "none";
+  reasoning["effort"] = _reasoningEffort.empty() ? "none" : _reasoningEffort;
 
   // 构建请求头
   httplib::Headers headers = {
@@ -89,7 +101,10 @@ std::string ChatGPTProvider::sendMessage(
   httplib::Client client(_endpoint.c_str());
   client.set_connection_timeout(30, 0); // 连接超时时间为30秒
   client.set_read_timeout(60, 0);       // 读取超时时间为60秒
-  client.set_proxy("192.168.77.1", 7890);
+  // 代理可配置：仅配置了代理地址和端口时才启用
+  if (!_proxyHost.empty() && _proxyPort > 0) {
+    client.set_proxy(_proxyHost, _proxyPort);
+  }
 
   // 发送POST请求
   auto res =
@@ -167,6 +182,10 @@ std::string ChatGPTProvider::sendMessageStream(
   requestBody["temperature"] = temperature;
   requestBody["max_output_tokens"] = max_output_tokens;
   requestBody["stream"] = true;
+  // 推理等级：配置了推理强度才使用，否则保持 none（不推理）
+  Json::Value reasoning;
+  reasoning["effort"] = _reasoningEffort.empty() ? "none" : _reasoningEffort;
+  requestBody["reasoning"] = reasoning;
 
   // 序列化
   Json::StreamWriterBuilder builder;
@@ -280,7 +299,10 @@ std::string ChatGPTProvider::sendMessageStream(
   httplib::Client client(_endpoint.c_str());
   client.set_connection_timeout(30, 0); // 连接超时时间为30秒
   client.set_read_timeout(300, 0);      // 读取超时时间为300秒
-  client.set_proxy("192.168.77.1", 7890);
+  // 代理可配置：仅配置了代理地址和端口时才启用
+  if (!_proxyHost.empty() && _proxyPort > 0) {
+    client.set_proxy(_proxyHost, _proxyPort);
+  }
 
   // 6. 给模型发送请求
   auto result = client.send(req);

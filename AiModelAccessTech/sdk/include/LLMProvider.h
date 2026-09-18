@@ -33,6 +33,10 @@ protected:
   bool _isAvailable = false; // 标记模型是否有效
   std::string _apiKey;       // API密钥
   std::string _endpoint;     // 模型API endpoint  base url
+  std::string _proxyHost;    // HTTP代理地址，为空表示不走代理
+  int _proxyPort = 0;        // HTTP代理端口，0 表示不走代理
+  std::string
+      _reasoningEffort; // AI推理强度（low/medium/high），为空表示使用模型默认
 };
 
 inline double parseDouble(const std::string &s, double def = 0.7) {
@@ -48,5 +52,22 @@ inline int parseInt(const std::string &s, int def = 2048) {
   } catch (...) {
     return def;
   }
+}
+// 解析 "host:port" 格式的代理配置，成功时返回 true 并填充 host/port
+inline bool parseProxy(const std::string &proxy, std::string &host, int &port) {
+  if (proxy.empty()) {
+    return false;
+  }
+  auto pos = proxy.rfind(':');
+  if (pos == std::string::npos || pos == 0 || pos + 1 >= proxy.size()) {
+    return false;
+  }
+  host = proxy.substr(0, pos);
+  try {
+    port = std::stoi(proxy.substr(pos + 1));
+  } catch (...) {
+    return false;
+  }
+  return port > 0;
 }
 } // namespace ai_chat_sdk

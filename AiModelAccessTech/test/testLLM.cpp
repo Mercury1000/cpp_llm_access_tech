@@ -185,7 +185,7 @@ TEST(ChatSDK, TestSendMessage) {
   ASSERT_TRUE(ret);
 
   // 创建会话
-  std::string sessionId = sdk->createSession("deepseek-chat");
+  std::string sessionId = sdk->createSession(ollamaConfig->_modelName);
   ASSERT_FALSE(sessionId.empty());
 
   // 发送消息

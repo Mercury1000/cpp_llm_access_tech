@@ -237,8 +237,8 @@ std::string ChatSDK::sendMessage(const std::string &sessionId,
   }
 
   std::map<std::string, std::string> requestParam;
-  requestParam["temperature"] = it->second->_temperature;
-  requestParam["maxTokens"] = it->second->_maxTokens;
+  requestParam["temperature"] = std::to_string(it->second->_temperature);
+  requestParam["maxTokens"] = std::to_string(it->second->_maxTokens);
 
   auto response = _llmManager.sendMessage(session->_modelName, HistoryMessages,
                                           requestParam);

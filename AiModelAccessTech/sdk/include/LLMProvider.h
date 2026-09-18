@@ -35,4 +35,18 @@ protected:
   std::string _endpoint;     // 模型API endpoint  base url
 };
 
+inline double parseDouble(const std::string &s, double def = 0.7) {
+  try {
+    return std::stod(s);
+  } catch (...) {
+    return def;
+  }
+}
+inline int parseInt(const std::string &s, int def = 2048) {
+  try {
+    return std::stoi(s);
+  } catch (...) {
+    return def;
+  }
+}
 } // namespace ai_chat_sdk

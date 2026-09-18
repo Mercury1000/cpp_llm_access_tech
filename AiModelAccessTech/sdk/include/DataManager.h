@@ -44,6 +44,13 @@ private:
   // 执行SQL语句
   bool sqlExecute(const std::string &sql);
 
+  // 更新指定会话时间戳 --- 不加锁
+  bool UpdateSessionTimeStampNoLock(const std::string &sessionId,
+                                    int timestamp);
+  // 获取指定会话中的所有消息记录 --- 不加锁
+  std::vector<Message>
+  GetSessionMessagesNoLock(const std::string &sessionId) const;
+
 private:
   sqlite3 *_db = nullptr;
   std::string _dbName;

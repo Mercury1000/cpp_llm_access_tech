@@ -94,22 +94,33 @@ bool SessionManager::addMessage(const std::string &sessionid,
     session->_messages.push_back(msg);
     session->_updatedAt = std::time(nullptr);
   }
-  INF("add message success,sessionId :{},message_content :{}",
+  // 插入消息到数据库；成功后才打印成功日志，避免日志先于真实结果误导排查
+  if (!_dataManager.InsertMessage(sessionid, msg)) {
+    ERR("addMessage - 插入消息到数据库失败：sessionId :{}, messageId :{}",
+        sessionid, msg._messageId);
+    // 回滚内存中的消息，保持内存与数据库一致
+    {
+      std::lock_guard<std::mutex> lock(_mutex);
+      if (!session->_messages.empty()) {
+        session->_messages.pop_back();
+      }
+    }
+    return false;
+  }
+  INF("addMessage - 添加消息成功,sessionId :{},message_content :{}",
       session->_sessionId, msg._content);
-  // 插入消息到数据库
-  _dataManager.InsertMessage(sessionid, msg);
   return true;
 }
 
 // 获取指定会话中的所有历史消息
 std::vector<Message>
 SessionManager::getHistoryMessages(const std::string &sessionid) {
-  std::lock_guard<std::mutex> lock(_mutex);
   // 先获取会话
   std::shared_ptr<Session> session = getSession(sessionid);
   if (session == nullptr) {
     return {};
   }
+  std::lock_guard<std::mutex> lock(_mutex);
   return session->_messages;
 }
 // 更新会话时间戳

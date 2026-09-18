@@ -141,7 +141,7 @@ DataManager::GetSession(const std::string &sessionId) const {
   session->_updatedAt = sqlite3_column_int64(stmt, 2);
 
   // 获取该会话的所有消息
-  session->_messages = GetSessionMessages(sessionId);
+  session->_messages = GetSessionMessagesNoLock(sessionId);
 
   // 释放SQL语句
   sqlite3_finalize(stmt);
@@ -152,11 +152,15 @@ DataManager::GetSession(const std::string &sessionId) const {
 bool DataManager::UpdateSessionTimeStamp(const std::string &sessionId,
                                          int timestamp) {
   std::lock_guard<std::mutex> lock(_mutex);
+  return UpdateSessionTimeStampNoLock(sessionId, timestamp);
+}
+bool DataManager::UpdateSessionTimeStampNoLock(const std::string &sessionId,
+                                               int timestamp) {
   std::string updateSessionSql = R"(
-    UPDATE sessions
-    SET update_time = ?
-    WHERE session_id = ?
-)";
+                                                    UPDATE sessions
+                                                    SET update_time = ?
+                                                    WHERE session_id = ?
+                                                )";
 
   // 准备sql语句
   sqlite3_stmt *stmt = nullptr;
@@ -178,7 +182,6 @@ bool DataManager::UpdateSessionTimeStamp(const std::string &sessionId,
   }
   // 释放SQL语句
   sqlite3_finalize(stmt);
-  INF("updateSessionTimeStamp - 更新会话时间戳成功：{}", sessionId);
   return true;
 }
 // 删除指定会话 --- 注意：删除会话也需要删除会话中的所有消息记录
@@ -375,7 +378,7 @@ bool DataManager::InsertMessage(const std::string &sessionId,
   }
 
   // 更新会话时间戳
-  ret = UpdateSessionTimeStamp(sessionId, message._timestamp);
+  ret = UpdateSessionTimeStampNoLock(sessionId, message._timestamp);
   if (!ret) {
     ERR("InsertMessage - 更新会话时间戳失败");
     sqlite3_finalize(stmt);
@@ -389,15 +392,12 @@ bool DataManager::InsertMessage(const std::string &sessionId,
 }
 // 获取指定会话中的所有消息记录
 std::vector<Message>
-DataManager::GetSessionMessages(const std::string &sessionId) const {
-  std::lock_guard<std::mutex> lock(_mutex);
-
+DataManager::GetSessionMessagesNoLock(const std::string &sessionId) const {
   std::string selectMessageSql = R"(
     SELECT message_id, role, content, timestamp
     FROM messages
     WHERE session_id = ?
   )";
-
   // 准备SQL语句
   sqlite3_stmt *stmt = nullptr;
   int ret =
@@ -434,6 +434,13 @@ DataManager::GetSessionMessages(const std::string &sessionId) const {
       messages.size());
   return messages;
 }
+
+std::vector<Message>
+DataManager::GetSessionMessages(const std::string &sessionId) const {
+  std::lock_guard<std::mutex> lock(_mutex);
+  return GetSessionMessagesNoLock(sessionId);
+}
+
 // 删除指定会话中的所有消息记录
 bool DataManager::DeleteSessionMessages(const std::string &sessionId) {
   std::lock_guard<std::mutex> lock(_mutex);

@@ -47,10 +47,10 @@ std::string DeepSeekProvider::sendMessage(
   double temperature = 0.7;
   int maxTokens = 2048;
   if (requestParam.find("temperature") != requestParam.end()) {
-    temperature = std::stod(requestParam.at("temperature"));
+    temperature = parseDouble(requestParam.at("temperature"));
   }
   if (requestParam.find("maxTokens") != requestParam.end()) {
-    maxTokens = std::stoi(requestParam.at("maxTokens"));
+    maxTokens = parseInt(requestParam.at("maxTokens"));
   }
   // 3.构造历史消息
   Json::Value messageArray(Json::arrayValue);

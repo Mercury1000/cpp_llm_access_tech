@@ -52,8 +52,8 @@ std::string ChatGPTProvider::sendMessage(
   if (requestParam.find("temperature") != requestParam.end()) {
     temperature = std::stod(requestParam.at("temperature"));
   }
-  if (requestParam.find("max_output_tokens") != requestParam.end()) {
-    max_output_tokens = std::stoi(requestParam.at("max_output_tokens"));
+  if (requestParam.find("maxTokens") != requestParam.end()) {
+    max_output_tokens = std::stoi(requestParam.at("maxTokens"));
   }
 
   // 创建历史消息
@@ -78,7 +78,7 @@ std::string ChatGPTProvider::sendMessage(
   requestBody["model"] = getModelName();
   requestBody["input"] = messageArray;
   requestBody["temperature"] = temperature;
-  // requestBody["max_output_tokens"] = max_output_tokens;
+  requestBody["max_output_tokens"] = max_output_tokens;
   requestBody["reasoning"] = reasoning;
 
   Json::StreamWriterBuilder builder;
@@ -147,8 +147,8 @@ std::string ChatGPTProvider::sendMessageStream(
   if (requestParam.find("temperature") != requestParam.end()) {
     temperature = std::stod(requestParam.at("temperature"));
   }
-  if (requestParam.find("max_output_tokens") != requestParam.end()) {
-    max_output_tokens = std::stoi(requestParam.at("max_output_tokens"));
+  if (requestParam.find("maxTokens") != requestParam.end()) {
+    max_output_tokens = std::stoi(requestParam.at("maxTokens"));
   }
 
   // 创建历史消息

@@ -153,6 +153,54 @@ home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvide
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.s
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.cpp.s
 
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.o
+
+# target to build an object file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.o
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.i: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.i
+
+# target to preprocess a source file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.i
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.s: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.s
+
+# target to generate assembly for a file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.cpp.s
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.o
+
+# target to build an object file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.o
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.i: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.i
+
+# target to preprocess a source file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.i
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.s: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.s
+
+# target to generate assembly for a file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.cpp.s
+
 home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.cpp.o
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.o
 
@@ -201,6 +249,30 @@ home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.s
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.cpp.s
 
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.o
+
+# target to build an object file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.o
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.i: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.i
+
+# target to preprocess a source file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.i
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.s: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.s
+
+# target to generate assembly for a file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.cpp.s
+
 home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.o
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.o
 
@@ -224,6 +296,30 @@ home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvi
 home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.s
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.cpp.s
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.o
+
+# target to build an object file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.o
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.o
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.i: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.i
+
+# target to preprocess a source file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.i
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.i
+
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.s: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.s
+
+# target to generate assembly for a file
+home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/testLLM.dir/build.make CMakeFiles/testLLM.dir/home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.s
+.PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.cpp.s
 
 home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.o: home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.cpp.o
 .PHONY : home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.o
@@ -285,15 +381,27 @@ help:
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.o"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.i"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatGPTProvider.s"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.o"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.i"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/ChatSDK.s"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.o"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.i"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DataManager.s"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.o"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.i"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/DeepSeekProvider.s"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.o"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.i"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/GeminiProvider.s"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.o"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.i"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/LLMManager.s"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.o"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.i"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/OllamaLLMProvider.s"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.o"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.i"
+	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/SessionManager.s"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.o"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.i"
 	@echo "... home/dev/workspace/ai-model-access-tech/AiModelAccessTech/sdk/src/util/log.s"

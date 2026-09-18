@@ -1,5 +1,6 @@
 #pragma once
 #include <ctime>
+#include <iostream>
 #include <string>
 #include <vector>
 
@@ -20,7 +21,7 @@ struct Config {
   std::string _modelName;    // 模型名称
   double _temperature = 0.7; // 温度参数，用于控制生成文本的随机性
   int _maxTokens = 2048;     // 最大生成令牌数
-
+  std::string _endpoint;     // 模型API endpoint  base url
   virtual ~Config() =
       default; // 添加虚函数的目的主要是为了实现：向下转型时的安全性
 };
@@ -31,6 +32,10 @@ struct APIConfig : public Config {
 };
 
 // 通过Ollama接入本地模型---不需要apikey
+struct OllamaConfig : public Config {
+  std::string _modelName; // 模型名称
+  std::string _modelDesc; // 模型描述
+};
 
 // LLM信息
 struct ModelInfo {
@@ -56,6 +61,8 @@ struct Session {
   std::time_t _updatedAt;         // 会话最后更新时间戳
 
   // 构造函数
-  Session(const std::string &modelName = "") : _modelName(modelName) {}
+  Session(const std::string &modelName = "")
+      : _modelName(modelName), _createdAt(std::time(nullptr)),
+        _updatedAt(_createdAt) {}
 };
 } // namespace ai_chat_sdk

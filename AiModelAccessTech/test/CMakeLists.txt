@@ -11,11 +11,16 @@ set(CMAKE_BUILD_TYPE Debug)
 add_compile_definitions(CPPHTTPLIB_OPENSSL_SUPPORT)
 # 添加源文件
 add_executable(testLLM testLLM.cpp 
+../sdk/src/util/log.cpp
 ../sdk/src/DeepSeekProvider.cpp 
 ../sdk/src/ChatGPTProvider.cpp 
 ../sdk/src/GeminiProvider.cpp 
 ../sdk/src/OllamaLLMProvider.cpp 
-../sdk/src/util/log.cpp)
+../sdk/src/LLMManager.cpp
+../sdk/src/SessionManager.cpp
+../sdk/src/DataManager.cpp
+../sdk/src/ChatSDK.cpp
+)
 
 # 设置输出目录
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
@@ -27,5 +32,5 @@ find_package(OpenSSL REQUIRED)
 include_directories(${OPENSSL_INCLUDE_DIR})
 
 # 链接库
-target_link_libraries(testLLM jsoncpp fmt spdlog gtest OpenSSL::SSL OpenSSL::Crypto)
+target_link_libraries(testLLM jsoncpp fmt spdlog gtest OpenSSL::SSL OpenSSL::Crypto sqlite3)
 

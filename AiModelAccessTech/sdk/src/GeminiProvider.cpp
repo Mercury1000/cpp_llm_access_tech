@@ -49,8 +49,8 @@ std::string GeminiProvider::sendMessage(
   if (requestParam.find("temperature") != requestParam.end()) {
     temperature = std::stod(requestParam.at("temperature"));
   }
-  if (requestParam.find("max_tokens") != requestParam.end()) {
-    max_tokens = std::stoi(requestParam.at("max_tokens"));
+  if (requestParam.find("maxTokens") != requestParam.end()) {
+    max_tokens = std::stoi(requestParam.at("maxTokens"));
   }
   // 创建历史消息
   Json::Value messageArray(Json::arrayValue);
@@ -126,8 +126,8 @@ std::string GeminiProvider::sendMessageStream(
   if (requestParam.find("temperature") != requestParam.end()) {
     temperature = std::stod(requestParam.at("temperature"));
   }
-  if (requestParam.find("max_tokens") != requestParam.end()) {
-    max_tokens = std::stoi(requestParam.at("max_tokens"));
+  if (requestParam.find("maxTokens") != requestParam.end()) {
+    max_tokens = std::stoi(requestParam.at("maxTokens"));
   }
   // 创建历史消息
   Json::Value messageArray(Json::arrayValue);

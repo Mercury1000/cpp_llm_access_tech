@@ -9,6 +9,8 @@ DataManager::DataManager(const std::string &dbName) : _db(nullptr) {
     return;
   }
   INF("打开数据库成功 : {}", dbName);
+  // 设置忙等待超时，避免多线程/多进程写库时直接返回 SQLITE_BUSY
+  sqlite3_busy_timeout(_db, 3000);
   if (!InitDataBase()) {
     ERR("初始化数据库失败");
     sqlite3_close(_db);
@@ -267,8 +269,15 @@ std::vector<std::string> DataManager::GetAllSessionIds() const {
     sqlite3_finalize(stmt);
     return {};
   }
+
   // 从结果集中获取所有会话ID
   std::vector<std::string> sessionIds;
+  // 第一次 sqlite3_step 的结果已在上面的 ret 中取得，先收集首行，
+  if (ret == SQLITE_ROW) {
+    sessionIds.push_back(
+        reinterpret_cast<const char *>(sqlite3_column_text(stmt, 0)));
+  }
+
   while (sqlite3_step(stmt) == SQLITE_ROW) {
     sessionIds.push_back(
         reinterpret_cast<const char *>(sqlite3_column_text(stmt, 0)));

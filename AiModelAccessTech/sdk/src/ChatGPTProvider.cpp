@@ -145,10 +145,10 @@ std::string ChatGPTProvider::sendMessageStream(
   double temperature = 0.7;
   int max_output_tokens = 2048;
   if (requestParam.find("temperature") != requestParam.end()) {
-    temperature = std::stod(requestParam.at("temperature"));
+    temperature = parseDouble(requestParam.at("temperature"));
   }
   if (requestParam.find("maxTokens") != requestParam.end()) {
-    max_output_tokens = std::stoi(requestParam.at("maxTokens"));
+    max_output_tokens = parseInt(requestParam.at("maxTokens"));
   }
 
   // 创建历史消息

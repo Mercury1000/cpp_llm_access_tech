@@ -51,8 +51,9 @@ std::string SessionManager::createSession(const std::string &modelname) {
 std::shared_ptr<Session>
 SessionManager::getSession(const std::string &sessionid) {
   {
-    std::lock_guard<std::mutex> lock(_mutex);
+
     {
+      std::lock_guard<std::mutex> lock(_mutex);
       // 先在内存中查找
       auto it = _sessions.find(sessionid);
       if (it != _sessions.end()) {
@@ -89,7 +90,7 @@ bool SessionManager::addMessage(const std::string &sessionid,
   {
     std::lock_guard<std::mutex> lock(_mutex);
     msg._messageId = generateMessageId(session->_messages.size());
-
+    msg._timestamp = std::time(nullptr);
     // 添加消息到会话
     session->_messages.push_back(msg);
     session->_updatedAt = std::time(nullptr);

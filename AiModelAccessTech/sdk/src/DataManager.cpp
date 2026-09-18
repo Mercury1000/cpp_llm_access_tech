@@ -262,25 +262,14 @@ std::vector<std::string> DataManager::GetAllSessionIds() const {
     ERR("GetAllSessionIds - 准备语句失败：{}", sqlite3_errmsg(_db));
     return {};
   }
+
   // 执行查询操作
-  ret = sqlite3_step(stmt);
-  if (ret != SQLITE_ROW && ret != SQLITE_DONE) {
-    ERR("GetAllSessionIds - 执行语句失败：{}", sqlite3_errmsg(_db));
-    sqlite3_finalize(stmt);
-    return {};
-  }
 
-  // 从结果集中获取所有会话ID
   std::vector<std::string> sessionIds;
-  // 第一次 sqlite3_step 的结果已在上面的 ret 中取得，先收集首行，
-  if (ret == SQLITE_ROW) {
-    sessionIds.push_back(
-        reinterpret_cast<const char *>(sqlite3_column_text(stmt, 0)));
-  }
-
   while (sqlite3_step(stmt) == SQLITE_ROW) {
-    sessionIds.push_back(
-        reinterpret_cast<const char *>(sqlite3_column_text(stmt, 0)));
+    std::string sessionId =
+        reinterpret_cast<const char *>(sqlite3_column_text(stmt, 0));
+    sessionIds.push_back(sessionId);
   }
   // 释放SQL语句
   INF("GetAllSessionIds - 获取所有会话ID成功，会话总数：{}", sessionIds.size());
@@ -306,15 +295,18 @@ std::vector<std::shared_ptr<Session>> DataManager::GetAllSessions() const {
   // 从结果集中获取所有会话信息
   std::vector<std::shared_ptr<Session>> sessions;
   while (sqlite3_step(stmt) == SQLITE_ROW) {
-    auto session = std::make_shared<Session>();
-    session->_sessionId =
+    std::string sessionId =
         reinterpret_cast<const char *>(sqlite3_column_text(stmt, 0));
-    session->_modelName =
+    std::string modelName =
         reinterpret_cast<const char *>(sqlite3_column_text(stmt, 1));
-    session->_createdAt = sqlite3_column_int64(stmt, 2);
-    session->_updatedAt = sqlite3_column_int64(stmt, 3);
-    sessions.push_back(session);
+    int64_t createTime = sqlite3_column_int64(stmt, 2);
+    int64_t updateTime = sqlite3_column_int64(stmt, 3);
 
+    auto session = std::make_shared<Session>(modelName);
+    session->_sessionId = sessionId;
+    session->_createdAt = static_cast<std::time_t>(createTime);
+    session->_updatedAt = static_cast<std::time_t>(updateTime);
+    sessions.push_back(session);
     // 历史信息暂时不获取，需要时再获取
   }
   // 释放SQL语句
@@ -417,13 +409,7 @@ DataManager::GetSessionMessagesNoLock(const std::string &sessionId) const {
   }
   // 绑定参数
   sqlite3_bind_text(stmt, 1, sessionId.c_str(), -1, SQLITE_TRANSIENT);
-  // 执行查询操作
-  ret = sqlite3_step(stmt);
-  if (ret != SQLITE_ROW && ret != SQLITE_DONE) {
-    ERR("GetSessionMessages - 执行语句失败：{}", sqlite3_errmsg(_db));
-    sqlite3_finalize(stmt);
-    return {};
-  }
+
   // 从结果集中获取所有消息记录
   std::vector<Message> messages;
   while (sqlite3_step(stmt) == SQLITE_ROW) {

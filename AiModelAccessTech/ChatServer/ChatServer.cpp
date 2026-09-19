@@ -14,16 +14,19 @@ ChatServer::ChatServer(const ServerConfig &config) : _config(config) {
     return;
   }
   auto deepseekConfig = std::make_shared<ai_chat_sdk::APIConfig>();
+  deepseekConfig->_modelName = "deepseek-chat"; // ChatSDK按模型名分发,必须设置
   deepseekConfig->_apiKey = config.deepseekAPIKey;
   deepseekConfig->_temperature = config.temperature;
   deepseekConfig->_maxTokens = config.maxTokens;
 
   auto geminiConfig = std::make_shared<ai_chat_sdk::APIConfig>();
+  geminiConfig->_modelName = "gemini-3.6-flash";
   geminiConfig->_apiKey = config.geminiAPIKey;
   geminiConfig->_temperature = config.temperature;
   geminiConfig->_maxTokens = config.maxTokens;
 
   auto chatGPTConfig = std::make_shared<ai_chat_sdk::APIConfig>();
+  chatGPTConfig->_modelName = "gpt-5.5";
   chatGPTConfig->_apiKey = config.chatGPTAPIKey;
   chatGPTConfig->_temperature = config.temperature;
   chatGPTConfig->_maxTokens = config.maxTokens;
@@ -33,18 +36,20 @@ ChatServer::ChatServer(const ServerConfig &config) : _config(config) {
   ollamaConfig->_modelDesc = config.ollamaModelDesc;
   ollamaConfig->_endpoint = config.ollamaEndpoint;
 
-  if (_sdk->initModels(
+  INF("start init ChatSDK models...");
+  if (!_sdk->initModels(
           {deepseekConfig, geminiConfig, chatGPTConfig, ollamaConfig})) {
-    ERR("ChatSDK initModels failed");
+    ERR("ChatSDK init Failed!!!");
     return;
   }
-  INF("ChatSDK initModels success");
+  INF("ChatSDK models init success");
 
   _chatServer = std::make_unique<httplib::Server>();
   if (!_chatServer) {
-    ERR("httplib::Server construction failed");
+    ERR("ChatServer init Failed!!!");
     return;
   }
+  INF("ChatServer init success!!!");
 }
 
 bool ChatServer::Start() {
@@ -54,17 +59,19 @@ bool ChatServer::Start() {
   }
   // 设置HTTP路由规则
   SetHttpRoutes();
+
   // 设置静态资源路径
   // 前端所有资源都存放在www目录下
   // httplib默认首页为index.html,访问 http://host:port 默认访问到index.html文件
   _chatServer->set_mount_point("/", "./www");
 
-  std::thread thread([this] {
+  std::thread ServerThread([this] {
     _chatServer->listen(_config.host.c_str(), _config.port);
-    _isRunning.store(true);
+   
   });
-  thread.detach();
-
+  ServerThread.detach();
+ _isRunning.store(true);
+  INF("ChatServer start success!!!");
   return true;
 }
 
@@ -191,7 +198,8 @@ void ChatServer::handleDeleteSessionRequest(const httplib::Request &req,
                                             httplib::Response &resp) {
 
   // 处理删除会话请求
-  std::string sessionId = req.matches[1];
+  // httplib(0.18.x)路径参数使用 :param 语法,参数存放在 req.path_params 中
+  std::string sessionId = req.path_params.at("session_id");
 
   // 删除会话
   if (!_sdk->deleteSession(sessionId)) {
@@ -209,7 +217,7 @@ void ChatServer::handleDeleteSessionRequest(const httplib::Request &req,
 // 处理获取历史消息请求
 void ChatServer::handleGetHistoryMessagesRequest(const httplib::Request &req,
                                                  httplib::Response &resp) {
-  std::string sessionId = req.matches[1];
+  std::string sessionId = req.path_params.at("session_id");
   auto session = _sdk->getSession(sessionId);
   if (session == nullptr) {
     std::string errorJsonStr = buildResponse("session not found", false);
@@ -357,12 +365,12 @@ void ChatServer::SetHttpRoutes() {
   });
 
   _chatServer->Delete(
-      "/api/session/${session_id}",
+      "/api/session/:session_id",
       [this](const httplib::Request &req, httplib::Response &resp) {
         handleDeleteSessionRequest(req, resp);
       });
   _chatServer->Get(
-      "/api/session/${session_id}/history",
+      "/api/session/:session_id/history",
       [this](const httplib::Request &req, httplib::Response &resp) {
         handleGetHistoryMessagesRequest(req, resp);
       });

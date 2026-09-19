@@ -1,3 +1,4 @@
+#pragma once
 #include <ai_chat_sdk/ChatSDK.h>
 #include <httplib.h>
 #include <iostream>

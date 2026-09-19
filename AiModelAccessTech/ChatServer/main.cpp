@@ -1,16 +1,14 @@
 #include "ChatServer.h"
-#include "util/log.h"
-
 #include <gflags/gflags.h>
-
 #include <atomic>
 #include <cctype>
+#include <chrono>
 #include <csignal>
 #include <cstdlib>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <thread>
-#include <unistd.h>
 
 // =====================================================================
 // 版本号(默认从 1.0.0 开始)
@@ -37,9 +35,9 @@ DEFINE_string(ollama_endpoint, "", "Ollama API 地址,不能为空");
 // =====================================================================
 // 环境变量名称(云端大模型 API Key)
 // =====================================================================
-constexpr const char *kEnvDeepSeekAPIKey = "DEEPSEEK_API_KEY";
-constexpr const char *kEnvChatGPTAPIKey = "CHATGPT_API_KEY";
-constexpr const char *kEnvGeminiAPIKey = "GEMINI_API_KEY";
+constexpr const char *kEnvDeepSeekAPIKey = "deepseek_apikey";
+constexpr const char *kEnvChatGPTAPIKey = "chatgpt_apikey";
+constexpr const char *kEnvGeminiAPIKey = "gemini_apikey";
 
 namespace {
 
@@ -99,7 +97,7 @@ void printUsage(const char *prog) {
       << "  --ollama_model_name=<名>   Ollama 模型名称(必填)\n"
       << "  --ollama_model_desc=<描述> Ollama 模型描述(必填)\n"
       << "  --ollama_endpoint=<地址>   Ollama API 地址(必填)\n"
-      << "  --flagfile=<文件>          从配置文件加载参数\n"
+      << "  --flagfile=<文件>          从指定配置文件加载参数\n"
       << "  -h, --help                 显示本使用说明\n"
       << "  -v, --version              显示版本号\n\n"
       << "云端大模型 API Key 通过环境变量提供(不从命令行获取):\n"
@@ -111,7 +109,7 @@ void printUsage(const char *prog) {
       << "  " << prog << "\n\n"
       << "  # 指定端口与日志级别启动\n"
       << "  " << prog << " --port=9000 --log_level=debug\n\n"
-      << "  # 通过配置文件启动(配置位于 ChatServer.conf)\n"
+      << "  # 配置文件启动:无命令行参数时自动加载 ./ChatServer.conf\n"
       << "  " << prog << " --flagfile=ChatServer.conf\n\n"
       << "  # 完整命令行示例\n"
       << "  DEEPSEEK_API_KEY=xxx " << prog
@@ -142,24 +140,20 @@ bool validateConfig(double temperature, int maxTokens,
   bool ok = true;
 
   if (temperature < 0.0 || temperature > 2.0) {
-    std::cerr << "配置错误: 温度值必须在 0 到 2 之间,当前值: " << temperature
-              << std::endl;
+    ERR("配置错误: 温度值必须在 0 到 2 之间,当前值: {}", temperature);
     ok = false;
   }
   if (maxTokens < 0) {
-    std::cerr << "配置错误: 最大 token 数不能为负数,当前值: " << maxTokens
-              << std::endl;
+    ERR("配置错误: 最大 token 数不能为负数,当前值: {}", maxTokens);
     ok = false;
   }
   if (deepseekKey.empty() && chatGPTKey.empty() && geminiKey.empty()) {
-    std::cerr << "配置错误: deepseek/chatgpt/gemini 的 API Key 至少需要配置一个"
-              << std::endl;
+    ERR("配置错误: deepseek/chatgpt/gemini 的 API Key 至少需要配置一个");
     ok = false;
   }
   if (ollamaModelName.empty() || ollamaModelDesc.empty() ||
       ollamaEndpoint.empty()) {
-    std::cerr << "配置错误: Ollama 的模型名称、模型描述、API 地址都不能为空"
-              << std::endl;
+    ERR("配置错误: Ollama 的模型名称、模型描述、API 地址都不能为空");
     ok = false;
   }
 
@@ -170,8 +164,8 @@ bool validateConfig(double temperature, int maxTokens,
 
 int main(int argc, char **argv) {
   // 先处理帮助/版本参数,提供友好的使用说明
-  for (int i = 1; i < argc; ++i) {
-    const std::string arg = argv[i];
+  if (argc == 2) {
+    const std::string arg = argv[1];
     if (arg == "-h" || arg == "--help") {
       printUsage(argv[0]);
       return 0;
@@ -182,8 +176,25 @@ int main(int argc, char **argv) {
     }
   }
 
-  // 通过 gflags 解析命令行参数(参数可能来自命令行,也可能来自 flagfile)
+  // 配置参数获取策略:
+  //   1. 当前目录存在 ChatServer.conf 时,先加载为默认配置(无命令行参数即使用它)
+  //   2. 再解析命令行参数,命令行优先级更高,可覆盖配置文件中的同名参数
+  {
+    std::ifstream confFile("ChatServer.conf");
+    if (confFile.good()) {
+      std::cout << "从配置文件加载参数: ChatServer.conf" << std::endl;
+      gflags::ReadFromFlagsFile("ChatServer.conf", argv[0], true);
+    }
+  }
+
+  // 解析命令行参数(覆盖配置文件中的同名参数)
   gflags::ParseCommandLineFlags(&argc, &argv, true);
+
+  // 初始化日志(必须在配置校验之前,否则校验中的 ERR 宏会因日志器未初始化而崩溃)
+  mylog::log_settings settings;
+  settings.level = logLevelToInt(FLAGS_log_level);
+  settings.path = "stdout";
+  mylog::log_init("AIChatServer", settings);
 
   // 从环境变量读取云端大模型 API Key
   const std::string deepseekKey = getEnv(kEnvDeepSeekAPIKey);
@@ -194,16 +205,9 @@ int main(int argc, char **argv) {
   if (!validateConfig(FLAGS_temperature, FLAGS_max_tokens, deepseekKey,
                       chatGPTKey, geminiKey, FLAGS_ollama_model_name,
                       FLAGS_ollama_model_desc, FLAGS_ollama_endpoint)) {
-    std::cerr << "请输入 ./AIChatServer -h 或者 ./AIChatServer --help 查看使用说明"
-              << std::endl;
+    ERR("请输入 ./AIChatServer -h 或者 ./AIChatServer --help 查看使用说明");
     return EXIT_FAILURE;
   }
-
-  // 初始化日志
-  mylog::log_settings settings;
-  settings.level = logLevelToInt(FLAGS_log_level);
-  settings.path = "AIChatServer.log";
-  mylog::log_init("AIChatServer", settings);
 
   // 组装 ServerConfig
   ai_chat_server::ServerConfig config;
@@ -219,29 +223,38 @@ int main(int argc, char **argv) {
   config.ollamaModelDesc = FLAGS_ollama_model_desc;
   config.ollamaEndpoint = FLAGS_ollama_endpoint;
 
+  // 显示当前配置
+  INF("AIChatServer 启动配置:");
+  INF("  版本: {}", kVersion);
+  INF("  主机: {}", config.host);
+  INF("  端口: {}", config.port);
+  INF("  日志级别: {}", config.logLevel);
+  INF("  温度值: {}", config.temperature);
+  INF("  最大Token: {}", config.maxTokens);
+  INF("  DeepSeek API Key: {}", (config.deepseekAPIKey.empty() ? "未设置" : "已设置"));
+  INF("  ChatGPT API Key: {}", (config.chatGPTAPIKey.empty() ? "未设置" : "已设置"));
+  INF("  Gemini API Key: {}", (config.geminiAPIKey.empty() ? "未设置" : "已设置"));
+  INF("  Ollama 模型: {}", (config.ollamaModelName.empty() ? "未设置" : config.ollamaModelName));
+  INF("  Ollama 模型描述: {}", (config.ollamaModelDesc.empty() ? "未设置" : config.ollamaModelDesc));
+  INF("  Ollama 端点: {}", (config.ollamaEndpoint.empty() ? "未设置" : config.ollamaEndpoint));
   // 注册信号处理器,支持 Ctrl+C / kill 优雅退出
   std::signal(SIGINT, signalHandler);
   std::signal(SIGTERM, signalHandler);
 
+  // 启动服务器
   ai_chat_server::ChatServer server(config);
+  if (!server.Start()) {
+    ERR("服务器启动失败");
+    return EXIT_FAILURE;
+  }
+  INF("AIChatServer started on {}:{}", FLAGS_host, FLAGS_port);
 
-  // 让服务器在单独线程中运行,避免阻塞主线程
-  // (ChatServer::Start 内部把阻塞的 listen 放入独立线程并立即返回)
-  std::thread serverThread([&server]() {
-    if (!server.Start()) {
-      std::cerr << "服务器启动失败" << std::endl;
-    }
-  });
-
-  // 主线程等待退出信号,不承担服务器的阻塞 I/O
+  // 阻塞直到收到退出信号
   while (g_running.load()) {
-    pause();
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
   }
 
   server.Stop();
-  if (serverThread.joinable()) {
-    serverThread.join();
-  }
   INF("AIChatServer stopped");
   return 0;
 }

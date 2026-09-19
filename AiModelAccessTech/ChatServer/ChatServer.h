@@ -15,6 +15,10 @@ struct ServerConfig {
   // 模型需要的配置信息
   double temperature = 0.7; // 温度参数
   int maxTokens = 1024;     // 最大token数
+  // AI推理强度（low/medium/high）,为空表示使用模型默认
+  std::string reasoningEffort;
+  // HTTP代理地址（host:port 格式）,为空表示不走代理
+  std::string proxy;
 
   // API Key
   std::string deepseekAPIKey; // deepseek API Key

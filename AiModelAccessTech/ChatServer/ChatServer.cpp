@@ -13,32 +13,56 @@ ChatServer::ChatServer(const ServerConfig &config) : _config(config) {
     ERR("ChatSDK construction failed");
     return;
   }
+  // 只收集实际配置完整的模型:云端模型有APIKey才加入,Ollama三项齐全才加入
+  std::vector<std::shared_ptr<ai_chat_sdk::Config>> modelConfigs;
   auto deepseekConfig = std::make_shared<ai_chat_sdk::APIConfig>();
   deepseekConfig->_modelName = "deepseek-chat"; // ChatSDK按模型名分发,必须设置
   deepseekConfig->_apiKey = config.deepseekAPIKey;
   deepseekConfig->_temperature = config.temperature;
   deepseekConfig->_maxTokens = config.maxTokens;
+  deepseekConfig->_reasoningEffort = config.reasoningEffort;
+  deepseekConfig->_proxy = config.proxy;
+  if(!deepseekConfig->_apiKey.empty()){
+    modelConfigs.push_back(deepseekConfig);
+  }
 
   auto geminiConfig = std::make_shared<ai_chat_sdk::APIConfig>();
   geminiConfig->_modelName = "gemini-3.6-flash";
   geminiConfig->_apiKey = config.geminiAPIKey;
   geminiConfig->_temperature = config.temperature;
   geminiConfig->_maxTokens = config.maxTokens;
+  geminiConfig->_reasoningEffort = config.reasoningEffort;
+  geminiConfig->_proxy = config.proxy;
+  if(!geminiConfig->_apiKey.empty()){
+    modelConfigs.push_back(geminiConfig);
+  }
 
   auto chatGPTConfig = std::make_shared<ai_chat_sdk::APIConfig>();
   chatGPTConfig->_modelName = "gpt-5.5";
   chatGPTConfig->_apiKey = config.chatGPTAPIKey;
   chatGPTConfig->_temperature = config.temperature;
   chatGPTConfig->_maxTokens = config.maxTokens;
+  chatGPTConfig->_reasoningEffort = config.reasoningEffort;
+  chatGPTConfig->_proxy = config.proxy;
+  if(!chatGPTConfig->_apiKey.empty()){
+    modelConfigs.push_back(chatGPTConfig);
+  }
 
   auto ollamaConfig = std::make_shared<ai_chat_sdk::OllamaConfig>();
   ollamaConfig->_modelName = config.ollamaModelName;
   ollamaConfig->_modelDesc = config.ollamaModelDesc;
   ollamaConfig->_endpoint = config.ollamaEndpoint;
+  if(!ollamaConfig->_endpoint.empty()&&!ollamaConfig->_modelName.empty()&&!ollamaConfig->_modelDesc.empty()){
+    modelConfigs.push_back(ollamaConfig);
+  }
 
   INF("start init ChatSDK models...");
+  if(modelConfigs.empty()){
+    ERR("ChatServer config error, no model config is set");
+    return;
+  }
   if (!_sdk->initModels(
-          {deepseekConfig, geminiConfig, chatGPTConfig, ollamaConfig})) {
+    modelConfigs)) {
     ERR("ChatSDK init Failed!!!");
     return;
   }
@@ -66,7 +90,13 @@ bool ChatServer::Start() {
   _chatServer->set_mount_point("/", "./www");
 
   std::thread ServerThread([this] {
-    _chatServer->listen(_config.host.c_str(), _config.port);
+    // listen 是阻塞调用：正常情况只有 Stop() 后才会返回；
+    // 若立即返回 false，说明启动失败（如端口被占用），需要复位状态
+    bool ok = _chatServer->listen(_config.host.c_str(), _config.port);
+    if (!ok) {
+      ERR("ChatServer listen failed on {}:{}", _config.host, _config.port);
+      _isRunning.store(false); // 监听失败复位，允许重新 Start()
+    }
    
   });
   ServerThread.detach();
@@ -320,9 +350,11 @@ void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
   resp.set_header("Connection", "keep-alive"); // 保持连接,服务器不关闭连接
   // set_chunked_content_provider:告诉客户端，响应不是一次性发送的，而是分多次发送的，一般用在实时响应场景或者流式数据传输场景
   resp.set_chunked_content_provider(
-      "application/json",
+      "text/event-stream",
       [this, sessionId, message](size_t offset,
                                  httplib::DataSink &sink) -> bool {
+                                    // 标记是否收到过"流结束"回调，用于区分"正常空回复"和"发送失败"
+                                    bool streamFinished = false;
         auto writeChunk = [&](const std::string &chunk, bool last) -> bool {
           // 将chunk转换为SSE格式
           //  Json::valueToQuotedString:
@@ -333,7 +365,7 @@ void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
           sink.write(SSEstring.c_str(), SSEstring.size());
 
           if (last) {
-            // 流式响应结束
+            streamFinished = true; // 收到结束回调
             std::string doneData = "data: [DONE]\n\n";
             sink.write(doneData.c_str(), doneData.size());
             sink.done(); // 表示流式响应结束
@@ -345,7 +377,19 @@ void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
         // 先给客户端发送一个空的数据块，避免客户端长时间的等待
         writeChunk("", false);
 
-        _sdk->sendMessageStream(sessionId, message, writeChunk);
+        // 正常结束会回调 ("" , true)；若返回空串且没有结束回调，
+        // 说明发送失败（模型不可用/会话无效等），必须主动兜底结束流，
+        // 否则客户端会一直等待 [DONE]
+        std::string fullResponse =
+            _sdk->sendMessageStream(sessionId, message, writeChunk);
+        if (fullResponse.empty() && !streamFinished) {
+          std::string errorEvent =
+              "data: {\"error\":\"send message failed\"}\n\n";
+          sink.write(errorEvent.c_str(), errorEvent.size());
+          std::string doneData = "data: [DONE]\n\n";
+          sink.write(doneData.c_str(), doneData.size());
+          sink.done();
+        }
         return false; // 不再有后续数据
       });
 }

@@ -128,7 +128,7 @@ DataManager::GetSession(const std::string &sessionId) const {
 
   // 执行查询操作
   ret = sqlite3_step(stmt);
-  if (ret != SQLITE_ROW) {
+  if (ret != SQLITE_DONE) {
     ERR("getSession - 执行语句失败：{}", sqlite3_errmsg(_db));
     sqlite3_finalize(stmt);
     return nullptr;
@@ -332,7 +332,7 @@ size_t DataManager::GetSessionCount() const {
   }
   // 执行查询操作
   ret = sqlite3_step(stmt);
-  if (ret != SQLITE_ROW && ret != SQLITE_DONE) {
+  if (ret != SQLITE_DONE) {
     ERR("GetSessionCount - 执行语句失败：{}", sqlite3_errmsg(_db));
     sqlite3_finalize(stmt);
     return 0;

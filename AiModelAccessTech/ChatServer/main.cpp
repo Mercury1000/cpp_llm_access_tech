@@ -27,6 +27,8 @@ DEFINE_string(log_level, "info", "日志级别: debug/info/warn/error/off");
 
 DEFINE_double(temperature, 0.7, "模型温度参数,取值范围[0.0, 2.0]");
 DEFINE_int32(max_tokens, 2048, "模型单次生成的最大 token 数");
+DEFINE_string(reasoning_effort, "", "AI推理强度(low/medium/high),为空使用模型默认");
+DEFINE_string(proxy, "", "HTTP代理地址(host:port 格式),为空表示不走代理");
 
 DEFINE_string(ollama_model_name, "", "Ollama 本地模型名称,不能为空");
 DEFINE_string(ollama_model_desc, "", "Ollama 本地模型描述,不能为空");
@@ -94,16 +96,19 @@ void printUsage(const char *prog) {
       << "  --log_level=<级别>         日志级别: debug/info/warn/error/off(默认 info)\n"
       << "  --temperature=<值>         模型温度,取值范围 0.0~2.0(默认 0.7)\n"
       << "  --max_tokens=<数量>        模型最大生成 token 数(默认 2048)\n"
-      << "  --ollama_model_name=<名>   Ollama 模型名称(必填)\n"
-      << "  --ollama_model_desc=<描述> Ollama 模型描述(必填)\n"
-      << "  --ollama_endpoint=<地址>   Ollama API 地址(必填)\n"
+      << "  --reasoning_effort=<级别>  AI推理强度: low/medium/high(默认使用模型默认)\n"
+      << "  --proxy=<地址>             HTTP代理,host:port 格式(默认不走代理)\n"
+      << "  --ollama_model_name=<名>   Ollama 模型名称(可选,启用本地模型时必填)\n"
+      << "  --ollama_model_desc=<描述> Ollama 模型描述(可选,启用本地模型时必填)\n"
+      << "  --ollama_endpoint=<地址>   Ollama API 地址(可选,启用本地模型时必填)\n"
       << "  --flagfile=<文件>          从指定配置文件加载参数\n"
       << "  -h, --help                 显示本使用说明\n"
       << "  -v, --version              显示版本号\n\n"
       << "云端大模型 API Key 通过环境变量提供(不从命令行获取):\n"
       << "  " << kEnvDeepSeekAPIKey << "   DeepSeek API Key\n"
       << "  " << kEnvChatGPTAPIKey << "   ChatGPT API Key\n"
-      << "  " << kEnvGeminiAPIKey << "    Gemini API Key\n\n"
+      << "  " << kEnvGeminiAPIKey << "    Gemini API Key\n"
+      << "启动条件: 至少配置一个云端 API Key,或一组完整的 Ollama 配置(本地模型可选)\n\n"
       << "使用案例:\n"
       << "  # 使用默认参数启动\n"
       << "  " << prog << "\n\n"
@@ -111,8 +116,8 @@ void printUsage(const char *prog) {
       << "  " << prog << " --port=9000 --log_level=debug\n\n"
       << "  # 配置文件启动:无命令行参数时自动加载 ./ChatServer.conf\n"
       << "  " << prog << " --flagfile=ChatServer.conf\n\n"
-      << "  # 完整命令行示例\n"
-      << "  DEEPSEEK_API_KEY=xxx " << prog
+      << "  # 完整命令行示例(云端模型 + 可选的 Ollama 本地模型)\n"
+      << "  deepseek_apikey=xxx " << prog
       << " --host=0.0.0.0 --port=8080 --temperature=0.7 "
          "--max_tokens=2048 \\\n"
       << "      --ollama_model_name=qwen2.5 --ollama_model_desc=本地模型 "
@@ -147,14 +152,25 @@ bool validateConfig(double temperature, int maxTokens,
     ERR("配置错误: 最大 token 数不能为负数,当前值: {}", maxTokens);
     ok = false;
   }
-  if (deepseekKey.empty() && chatGPTKey.empty() && geminiKey.empty()) {
-    ERR("配置错误: deepseek/chatgpt/gemini 的 API Key 至少需要配置一个");
+  // 云端模型:至少配置一个 API Key 即可用
+  bool cloudOK = !deepseekKey.empty() || !chatGPTKey.empty() ||
+                 !geminiKey.empty();
+  // 本地模型:Ollama 三项(模型名/描述/地址)全部填写才算配置完整
+  bool ollamaOK = !ollamaModelName.empty() && !ollamaModelDesc.empty() &&
+                  !ollamaEndpoint.empty();
+
+  // 云端 API Key 与 Ollama 至少有一类配置完整,服务器才能运行
+  if (!cloudOK && !ollamaOK) {
+    ERR("配置错误: 至少需要一个云端模型 API Key,或一组完整的 Ollama 配置"
+        "(模型名称/描述/地址)");
     ok = false;
   }
-  if (ollamaModelName.empty() || ollamaModelDesc.empty() ||
-      ollamaEndpoint.empty()) {
-    ERR("配置错误: Ollama 的模型名称、模型描述、API 地址都不能为空");
-    ok = false;
+
+  // Ollama 只填了一部分(1~2项)时不会被加载,给出警告提示(不阻断启动)
+  int ollamaFilled = !ollamaModelName.empty() + !ollamaModelDesc.empty() +
+                     !ollamaEndpoint.empty();
+  if (ollamaFilled > 0 && ollamaFilled < 3) {
+    WRN("Ollama 配置不完整(模型名称/描述/地址需同时提供),已忽略本地模型");
   }
 
   return ok;
@@ -216,6 +232,8 @@ int main(int argc, char **argv) {
   config.logLevel = toUpper(FLAGS_log_level);
   config.temperature = FLAGS_temperature;
   config.maxTokens = FLAGS_max_tokens;
+  config.reasoningEffort = FLAGS_reasoning_effort;
+  config.proxy = FLAGS_proxy;
   config.deepseekAPIKey = deepseekKey;
   config.chatGPTAPIKey = chatGPTKey;
   config.geminiAPIKey = geminiKey;
@@ -231,6 +249,8 @@ int main(int argc, char **argv) {
   INF("  日志级别: {}", config.logLevel);
   INF("  温度值: {}", config.temperature);
   INF("  最大Token: {}", config.maxTokens);
+  INF("  推理强度: {}", (config.reasoningEffort.empty() ? "默认" : config.reasoningEffort));
+  INF("  HTTP代理: {}", (config.proxy.empty() ? "未设置" : config.proxy));
   INF("  DeepSeek API Key: {}", (config.deepseekAPIKey.empty() ? "未设置" : "已设置"));
   INF("  ChatGPT API Key: {}", (config.chatGPTAPIKey.empty() ? "未设置" : "已设置"));
   INF("  Gemini API Key: {}", (config.geminiAPIKey.empty() ? "未设置" : "已设置"));

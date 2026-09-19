@@ -1,0 +1,380 @@
+#include "ChatServer.h"
+#include <jsoncpp/json/forwards.h>
+#include <jsoncpp/json/reader.h>
+#include <jsoncpp/json/value.h>
+#include <jsoncpp/json/writer.h>
+#include <thread>
+
+namespace ai_chat_server {
+
+ChatServer::ChatServer(const ServerConfig &config) : _config(config) {
+  _sdk = std::make_shared<ai_chat_sdk::ChatSDK>();
+  if (!_sdk) {
+    ERR("ChatSDK construction failed");
+    return;
+  }
+  auto deepseekConfig = std::make_shared<ai_chat_sdk::APIConfig>();
+  deepseekConfig->_apiKey = config.deepseekAPIKey;
+  deepseekConfig->_temperature = config.temperature;
+  deepseekConfig->_maxTokens = config.maxTokens;
+
+  auto geminiConfig = std::make_shared<ai_chat_sdk::APIConfig>();
+  geminiConfig->_apiKey = config.geminiAPIKey;
+  geminiConfig->_temperature = config.temperature;
+  geminiConfig->_maxTokens = config.maxTokens;
+
+  auto chatGPTConfig = std::make_shared<ai_chat_sdk::APIConfig>();
+  chatGPTConfig->_apiKey = config.chatGPTAPIKey;
+  chatGPTConfig->_temperature = config.temperature;
+  chatGPTConfig->_maxTokens = config.maxTokens;
+
+  auto ollamaConfig = std::make_shared<ai_chat_sdk::OllamaConfig>();
+  ollamaConfig->_modelName = config.ollamaModelName;
+  ollamaConfig->_modelDesc = config.ollamaModelDesc;
+  ollamaConfig->_endpoint = config.ollamaEndpoint;
+
+  if (_sdk->initModels(
+          {deepseekConfig, geminiConfig, chatGPTConfig, ollamaConfig})) {
+    ERR("ChatSDK initModels failed");
+    return;
+  }
+  INF("ChatSDK initModels success");
+
+  _chatServer = std::make_unique<httplib::Server>();
+  if (!_chatServer) {
+    ERR("httplib::Server construction failed");
+    return;
+  }
+}
+
+bool ChatServer::Start() {
+  if (_isRunning.load()) {
+    ERR("ChatServer is already running");
+    return false;
+  }
+  // 设置HTTP路由规则
+  SetHttpRoutes();
+  // 设置静态资源路径
+  // 前端所有资源都存放在www目录下
+  // httplib默认首页为index.html,访问 http://host:port 默认访问到index.html文件
+  _chatServer->set_mount_point("/", "./www");
+
+  std::thread thread([this] {
+    _chatServer->listen(_config.host.c_str(), _config.port);
+    _isRunning.store(true);
+  });
+  thread.detach();
+
+  return true;
+}
+
+void ChatServer::Stop() {
+  if (!_isRunning.load()) {
+    ERR("ChatServer is not running");
+    return;
+  }
+
+  if (_chatServer) {
+    _chatServer->stop();
+  }
+
+  _isRunning.store(false);
+  INF("ChatServer stopped successfully");
+}
+bool ChatServer::IsRunning() const { return _isRunning.load(); }
+
+// 构建响应
+std::string ChatServer::buildResponse(const std::string &errorMessage,
+                                      bool success) {
+  Json::Value errorJson;
+  errorJson["message"] = errorMessage;
+  errorJson["success"] = success;
+  Json::StreamWriterBuilder builder;
+  return Json::writeString(builder, errorJson);
+}
+// 处理创建会话请求
+void ChatServer::handleCreateSessionRequest(const httplib::Request &req,
+                                            httplib::Response &resp) {
+
+  Json::Value requestJson;
+  Json::Reader reader;
+  if (!reader.parse(req.body, requestJson)) {
+    std::string errorJsonStr = buildResponse("Invalid request body", false);
+    resp.status = 500;
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  }
+
+  // 获取模型名称
+  std::string modelName = requestJson.get("model", "deepseek-chat").asString();
+
+  // 创建会话
+  auto sessionId = _sdk->createSession(modelName);
+  if (sessionId.empty()) {
+    std::string errorJsonStr = buildResponse("Create session failed", false);
+    resp.status = 500;
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  }
+  // 构建响应
+  Json::Value dataJson;
+  dataJson["session_id"] = sessionId;
+  dataJson["model"] = modelName;
+
+  Json::Value responseJson;
+  responseJson["data"] = dataJson;
+  responseJson["success"] = true;
+  responseJson["message"] = "Create session success";
+
+  Json::StreamWriterBuilder builder;
+  std::string successJsonStr = Json::writeString(builder, responseJson);
+
+  resp.status = 200;
+  resp.set_content(successJsonStr, "application/json");
+}
+
+// 处理获取会话列表请求
+void ChatServer::handleGetSessionListsRequest(const httplib::Request &req,
+                                              httplib::Response &resp) {
+  Json::Value dataArray(Json::arrayValue);
+  auto sessionIds = _sdk->getSessionList();
+  for (auto &sessionId : sessionIds) {
+    auto session = _sdk->getSession(sessionId);
+    Json::Value sessionJson;
+    sessionJson["id"] = sessionId;
+    sessionJson["model"] = session->_modelName;
+    sessionJson["created_at"] = session->_createdAt;
+    sessionJson["updated_at"] = session->_updatedAt;
+    sessionJson["message_count"] = session->_messages.size();
+    if (!session->_messages.empty()) {
+      sessionJson["first_user_message"] = session->_messages.front()._content;
+    }
+    dataArray.append(sessionJson);
+  }
+
+  Json::Value responseJson;
+  responseJson["success"] = true;
+  responseJson["message"] = "Get session lists success";
+  responseJson["data"] = dataArray;
+
+  Json::StreamWriterBuilder builder;
+  std::string successJsonStr = Json::writeString(builder, responseJson);
+
+  resp.status = 200;
+  resp.set_content(successJsonStr, "application/json");
+}
+// 处理获取模型列表请求
+void ChatServer::handleGetModelListsRequest(const httplib::Request &req,
+                                            httplib::Response &resp) {
+  Json::Value dataArray(Json::arrayValue);
+  auto modelInfos = _sdk->getAvailableModels();
+  for (auto &modelInfo : modelInfos) {
+    Json::Value modelJson;
+    modelJson["name"] = modelInfo._modelName;
+    modelJson["desc"] = modelInfo._modelDesc;
+    dataArray.append(modelJson);
+  }
+  Json::Value responseJson;
+  responseJson["success"] = true;
+  responseJson["message"] = "Get model lists success";
+  responseJson["data"] = dataArray;
+
+  Json::StreamWriterBuilder builder;
+  std::string successJsonStr = Json::writeString(builder, responseJson);
+
+  resp.status = 200;
+  resp.set_content(successJsonStr, "application/json");
+}
+
+// 处理删除会话请求
+void ChatServer::handleDeleteSessionRequest(const httplib::Request &req,
+                                            httplib::Response &resp) {
+
+  // 处理删除会话请求
+  std::string sessionId = req.matches[1];
+
+  // 删除会话
+  if (!_sdk->deleteSession(sessionId)) {
+    std::string errorJsonStr = buildResponse("session not found", false);
+    resp.status = 404; // 会话不存在
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  } else {
+    std::string successJsonStr = buildResponse("Delete session success", true);
+    resp.status = 200;
+    resp.set_content(successJsonStr, "application/json");
+    return;
+  }
+}
+// 处理获取历史消息请求
+void ChatServer::handleGetHistoryMessagesRequest(const httplib::Request &req,
+                                                 httplib::Response &resp) {
+  std::string sessionId = req.matches[1];
+  auto session = _sdk->getSession(sessionId);
+  if (session == nullptr) {
+    std::string errorJsonStr = buildResponse("session not found", false);
+    resp.status = 404; // 会话不存在
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  }
+  Json::Value dataArray(Json::arrayValue);
+  for (auto &message : session->_messages) {
+    Json::Value messageJson;
+    messageJson["id"] = message._messageId;
+    messageJson["role"] = message._role;
+    messageJson["content"] = message._content;
+    messageJson["timestamp"] = message._timestamp;
+    dataArray.append(messageJson);
+  }
+
+  Json::Value responseJson;
+  responseJson["success"] = true;
+  responseJson["message"] = "Get history messages success";
+  responseJson["data"] = dataArray;
+
+  Json::StreamWriterBuilder builder;
+  std::string successJsonStr = Json::writeString(builder, responseJson);
+
+  resp.status = 200;
+  resp.set_content(successJsonStr, "application/json");
+}
+// 处理发送消息 - 全量返回请求
+void ChatServer::handleSendMessageRequest(const httplib::Request &req,
+                                          httplib::Response &resp) {
+  Json::Value requestJson;
+  Json::Reader reader;
+  if (!reader.parse(req.body, requestJson)) {
+    std::string errorJsonStr = buildResponse("invalid request body", false);
+    resp.status = 500; // 无效请求体
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  }
+
+  std::string sessionId = requestJson["session_id"].asString();
+  std::string message = requestJson["message"].asString();
+  if (sessionId.empty() || message.empty()) {
+    std::string errorJsonStr =
+        buildResponse("session_id or message is empty", false);
+    resp.status = 500; // 无效请求体
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  }
+
+  auto assistantMessage = _sdk->sendMessage(sessionId, message);
+  if (assistantMessage.empty()) {
+    std::string errorJsonStr = buildResponse("send message failed", false);
+    resp.status = 500; // 无效请求体
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  }
+
+  Json::Value dataJson;
+  dataJson["session_id"] = sessionId;
+  dataJson["response"] = assistantMessage;
+
+  Json::Value responseJson;
+  responseJson["success"] = true;
+  responseJson["message"] = "Send message success";
+  responseJson["data"] = dataJson;
+
+  Json::StreamWriterBuilder builder;
+  std::string successJsonStr = Json::writeString(builder, responseJson);
+
+  resp.status = 200;
+  resp.set_content(successJsonStr, "application/json");
+}
+// 处理发送消息 - 流式返回请求
+void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
+                                                httplib::Response &resp) {
+  Json::Value requestJson;
+  Json::Reader reader;
+  if (!reader.parse(req.body, requestJson)) {
+    std::string errorJsonStr = buildResponse("invalid request body", false);
+    resp.status = 500; // 无效请求体
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  }
+
+  std::string sessionId = requestJson["session_id"].asString();
+  std::string message = requestJson["message"].asString();
+  if (sessionId.empty() || message.empty()) {
+    std::string errorJsonStr =
+        buildResponse("session_id or message is empty", false);
+    resp.status = 500; // 无效请求体
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  }
+
+  // 准备流式响应
+  resp.status = 200;
+  resp.set_header("Cache-Control",
+                  "no-cache"); // 禁用缓存 ,服务器立即发送数据到网络
+  resp.set_header("Connection", "keep-alive"); // 保持连接,服务器不关闭连接
+  // set_chunked_content_provider:告诉客户端，响应不是一次性发送的，而是分多次发送的，一般用在实时响应场景或者流式数据传输场景
+  resp.set_chunked_content_provider(
+      "application/json",
+      [this, sessionId, message](size_t offset,
+                                 httplib::DataSink &sink) -> bool {
+        auto writeChunk = [&](const std::string &chunk, bool last) -> bool {
+          // 将chunk转换为SSE格式
+          //  Json::valueToQuotedString:
+          //  对chunk进行Json转换，目的防止chunk中包含一些特殊字符来破坏数据格式，比如：在chunk中包含了两个连续的换行，就会影响SSE数据格式
+          std::string SSEstring =
+              "data: " + Json::valueToQuotedString(chunk.c_str()) + "\n\n";
+          // 将模型返回的chunk写入响应流,立即发送SSE数据到客户端
+          sink.write(SSEstring.c_str(), SSEstring.size());
+
+          if (last) {
+            // 流式响应结束
+            std::string doneData = "data: [DONE]\n\n";
+            sink.write(doneData.c_str(), doneData.size());
+            sink.done(); // 表示流式响应结束
+            return false;
+          }
+          return true;
+        };
+
+        // 先给客户端发送一个空的数据块，避免客户端长时间的等待
+        writeChunk("", false);
+
+        _sdk->sendMessageStream(sessionId, message, writeChunk);
+        return false; // 不再有后续数据
+      });
+}
+
+void ChatServer::SetHttpRoutes() {
+  _chatServer->Post("/api/session", [this](const httplib::Request &req,
+                                           httplib::Response &resp) {
+    handleCreateSessionRequest(req, resp);
+  });
+  _chatServer->Get("/api/sessions", [this](const httplib::Request &req,
+                                           httplib::Response &resp) {
+    handleGetSessionListsRequest(req, resp);
+  });
+  _chatServer->Get("/api/models", [this](const httplib::Request &req,
+                                         httplib::Response &resp) {
+    handleGetModelListsRequest(req, resp);
+  });
+
+  _chatServer->Delete(
+      "/api/session/${session_id}",
+      [this](const httplib::Request &req, httplib::Response &resp) {
+        handleDeleteSessionRequest(req, resp);
+      });
+  _chatServer->Get(
+      "/api/session/${session_id}/history",
+      [this](const httplib::Request &req, httplib::Response &resp) {
+        handleGetHistoryMessagesRequest(req, resp);
+      });
+  _chatServer->Post("/api/message", [this](const httplib::Request &req,
+                                           httplib::Response &resp) {
+    handleSendMessageRequest(req, resp);
+  });
+  // 处理发送消息 - 流式返回请求
+  _chatServer->Post("/api/message/async", [this](const httplib::Request &req,
+                                                 httplib::Response &resp) {
+    handleSendMessageStreamRequest(req, resp);
+  });
+}
+
+} // namespace ai_chat_server

@@ -265,7 +265,7 @@ std::string ChatSDK::sendMessage(const std::string &sessionId,
 // 发送消息 - 流式返回
 std::string ChatSDK::sendMessageStream(
     const std::string &sessionId, const std::string &message,
-    std::function<void(const std::string &, bool)> callback,
+    std::function<void(const std::string &, bool, bool)> callback,
     const std::string &reasoningEffort) {
   if (!_initialized) {
     ERR(" ChatSDK::sendMessageStream: not initialized");

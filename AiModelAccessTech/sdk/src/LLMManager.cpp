@@ -73,7 +73,7 @@ std::string LLMManager::sendMessage(
 std::string LLMManager::sendMessageStream(
     const std::string &modelName, const std::vector<Message> &messages,
     const std::map<std::string, std::string> &requestParam,
-    std::function<void(const std::string &, bool)> &callback) {
+    std::function<void(const std::string &, bool, bool)> &callback) {
   if (!isModelAvailable(modelName)) {
     ERR("Model {} is not available", modelName);
     return "";

@@ -123,7 +123,7 @@ std::string DeepSeekProvider::sendMessage(
 std::string DeepSeekProvider::sendMessageStream(
     const std::vector<Message> &messages,
     const std::map<std::string, std::string> &requestParam,
-    std::function<void(const std::string &, bool)> callback) {
+    std::function<void(const std::string &, bool, bool)> callback) {
 
   // 1. 检测模型是否可用
   if (!isAvailable()) {
@@ -222,7 +222,7 @@ std::string DeepSeekProvider::sendMessageStream(
 
         if (modelResponse == "[DONE]") {
           streamFinish = true;
-          callback("", true);
+          callback("", false, true);
           return true;
         }
 
@@ -237,18 +237,32 @@ std::string DeepSeekProvider::sendMessageStream(
           if (modelDataJson.isMember("choices") &&
               modelDataJson["choices"].isArray() &&
               !modelDataJson["choices"].empty() &&
-              modelDataJson["choices"][0].isMember("delta") &&
-              modelDataJson["choices"][0]["delta"].isMember("content")) {
-            std::string content =
-                modelDataJson["choices"][0]["delta"]["content"].asString();
+              modelDataJson["choices"][0].isMember("delta")) {
+            const Json::Value &delta = modelDataJson["choices"][0]["delta"];
 
-            fullResponse += content;
-            // 将本次解析到的有效数据转给调用函数的用户使用 --callback
-            callback(content, false);
-          } else {
-            WRN("DeepSeekProvider sendMessageStream parse failed, error: {}",
-                parseError);
+            // 思考链片段（reasoning_content）：单独回调供前端展示，不计入正文
+            if (delta.isMember("reasoning_content") &&
+                delta["reasoning_content"].isString()) {
+              std::string reasoning = delta["reasoning_content"].asString();
+              if (!reasoning.empty()) {
+                callback(reasoning, true, false);
+              }
+            }
+
+            // 正文片段（content），空片段（思考阶段/role块）不回调
+            if (delta.isMember("content") && delta["content"].isString()) {
+              std::string content = delta["content"].asString();
+              if (!content.empty()) {
+                fullResponse += content;
+                // 将本次解析到的有效数据转给调用函数的用户使用 --callback
+                callback(content, false, false);
+              }
+            }
           }
+          // role 块 / usage 块等无增量内容，静默跳过
+        } else {
+          WRN("DeepSeekProvider sendMessageStream parse json failed, error: {}",
+              parseError);
         }
       }
     }
@@ -269,7 +283,7 @@ std::string DeepSeekProvider::sendMessageStream(
 
   if (!streamFinish) {
     WRN("stream ended without [DONE] marker");
-    callback("", true);
+    callback("", false, true);
   }
 
   return fullResponse;

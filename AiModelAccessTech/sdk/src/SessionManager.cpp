@@ -50,9 +50,7 @@ std::string SessionManager::createSession(const std::string &modelname) {
 // 根据会话ID获取会话
 std::shared_ptr<Session>
 SessionManager::getSession(const std::string &sessionid) {
-  {
-
-    {
+  
       std::lock_guard<std::mutex> lock(_mutex);
       // 先在内存中查找
       auto it = _sessions.find(sessionid);
@@ -61,20 +59,18 @@ SessionManager::getSession(const std::string &sessionid) {
         it->second->_messages = _dataManager.GetSessionMessages(sessionid);
         return it->second;
       }
-    }
+    
     // 再从数据库中获取
     auto session = _dataManager.GetSession(sessionid);
     if (session == nullptr) {
       WRN("会话不存在:{}", sessionid);
       return nullptr;
     }
-    {
-      std::lock_guard<std::mutex> lock(_mutex);
-      _sessions[session->_sessionId] = session;
-    }
+    
+    _sessions[session->_sessionId] = session;
     session->_messages = _dataManager.GetSessionMessages(sessionid);
     return session;
-  }
+  
 }
 // 往指定会话中添加消息
 bool SessionManager::addMessage(const std::string &sessionid,

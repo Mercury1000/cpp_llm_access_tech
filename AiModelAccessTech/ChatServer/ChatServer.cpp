@@ -389,6 +389,8 @@ void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
   resp.set_header("Cache-Control",
                   "no-cache"); // 禁用缓存 ,服务器立即发送数据到网络
   resp.set_header("Connection", "keep-alive"); // 保持连接,服务器不关闭连接
+  resp.set_header("Access-Control-Allow-Origin", "*");  // 允许跨域请求
+  resp.set_header("Access-Control-Allow-Headers", "*"); // 允许所有请求头
   // set_chunked_content_provider:告诉客户端，响应不是一次性发送的，而是分多次发送的，一般用在实时响应场景或者流式数据传输场景
   resp.set_chunked_content_provider(
       "text/event-stream",
@@ -404,7 +406,6 @@ void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
               "data: " + Json::valueToQuotedString(chunk.c_str()) + "\n\n";
           // 将模型返回的chunk写入响应流,立即发送SSE数据到客户端
           sink.write(SSEstring.c_str(), SSEstring.size());
-
           if (last) {
             streamFinished = true; // 收到结束回调
             std::string doneData = "data: [DONE]\n\n";
@@ -416,8 +417,9 @@ void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
         };
 
         // 先给客户端发送一个空的数据块，避免客户端长时间的等待
-        writeChunk("", false);
-
+        if (!writeChunk("", false)) {
+            return false;
+          }
         // 正常结束会回调 ("" , true)；若返回空串且没有结束回调，
         // 说明发送失败（模型不可用/会话无效等），必须主动兜底结束流，
         // 否则客户端会一直等待 [DONE]

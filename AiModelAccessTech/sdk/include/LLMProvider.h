@@ -35,8 +35,6 @@ protected:
   std::string _endpoint;     // 模型API endpoint  base url
   std::string _proxyHost;    // HTTP代理地址，为空表示不走代理
   int _proxyPort = 0;        // HTTP代理端口，0 表示不走代理
-  std::string
-      _reasoningEffort; // AI推理强度（low/medium/high），为空表示使用模型默认
 };
 
 inline double parseDouble(const std::string &s, double def = 0.7) {

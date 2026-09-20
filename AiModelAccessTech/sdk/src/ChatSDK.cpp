@@ -117,10 +117,6 @@ bool ChatSDK::initAPIModelProvider(
   if (!apiConfig->_proxy.empty())
     modelParams["proxy"] = apiConfig->_proxy;
 
-  // 可选参数：AI推理强度（low/medium/high，为空表示使用模型默认）
-  if (!apiConfig->_reasoningEffort.empty())
-    modelParams["reasoning_effort"] = apiConfig->_reasoningEffort;
-
   if (!_llmManager.initModel(modelname, modelParams)) {
     ERR(" ChatSDK::initAPIModelProvider: initModel {} failed", modelname);
     return false;
@@ -220,7 +216,8 @@ std::vector<ModelInfo> ChatSDK::getAvailableModels() const {
 
 // 发送消息 - 全量返回
 std::string ChatSDK::sendMessage(const std::string &sessionId,
-                                 const std::string &message) {
+                                 const std::string &message,
+                                 const std::string &reasoningEffort) {
   if (!_initialized) {
     ERR(" ChatSDK::sendMessage: not initialized");
     return "";
@@ -246,6 +243,9 @@ std::string ChatSDK::sendMessage(const std::string &sessionId,
   std::map<std::string, std::string> requestParam;
   requestParam["temperature"] = std::to_string(it->second->_temperature);
   requestParam["maxTokens"] = std::to_string(it->second->_maxTokens);
+  // 可选参数：AI推理强度（low/medium/high，为空表示使用模型默认）
+  if (!reasoningEffort.empty())
+    requestParam["reasoning_effort"] = reasoningEffort;
 
   auto response = _llmManager.sendMessage(session->_modelName, HistoryMessages,
                                           requestParam);
@@ -265,7 +265,8 @@ std::string ChatSDK::sendMessage(const std::string &sessionId,
 // 发送消息 - 流式返回
 std::string ChatSDK::sendMessageStream(
     const std::string &sessionId, const std::string &message,
-    std::function<void(const std::string &, bool)> callback) {
+    std::function<void(const std::string &, bool)> callback,
+    const std::string &reasoningEffort) {
   if (!_initialized) {
     ERR(" ChatSDK::sendMessageStream: not initialized");
     return "";
@@ -289,6 +290,9 @@ std::string ChatSDK::sendMessageStream(
   std::map<std::string, std::string> requestParam;
   requestParam["temperature"] = std::to_string(it->second->_temperature);
   requestParam["maxTokens"] = std::to_string(it->second->_maxTokens);
+  // 可选参数：AI推理强度（low/medium/high，为空表示使用模型默认）
+  if (!reasoningEffort.empty())
+    requestParam["reasoning_effort"] = reasoningEffort;
 
   auto response = _llmManager.sendMessageStream(
       session->_modelName, HistoryMessages, requestParam, callback);

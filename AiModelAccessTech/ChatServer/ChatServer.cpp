@@ -11,7 +11,7 @@ ChatServer::ChatServer(const ServerConfig &config) : _config(config) {
   _sdk = std::make_shared<ai_chat_sdk::ChatSDK>();
   if (!_sdk) {
     ERR("ChatSDK construction failed");
-    return;
+    abort();
   }
   // 只收集实际配置完整的模型:云端模型有APIKey才加入,Ollama三项齐全才加入
   std::vector<std::shared_ptr<ai_chat_sdk::Config>> modelConfigs;
@@ -20,7 +20,6 @@ ChatServer::ChatServer(const ServerConfig &config) : _config(config) {
   deepseekConfig->_apiKey = config.deepseekAPIKey;
   deepseekConfig->_temperature = config.temperature;
   deepseekConfig->_maxTokens = config.maxTokens;
-  deepseekConfig->_reasoningEffort = config.reasoningEffort;
   deepseekConfig->_proxy = config.proxy;
   if(!deepseekConfig->_apiKey.empty()){
     modelConfigs.push_back(deepseekConfig);
@@ -31,7 +30,6 @@ ChatServer::ChatServer(const ServerConfig &config) : _config(config) {
   geminiConfig->_apiKey = config.geminiAPIKey;
   geminiConfig->_temperature = config.temperature;
   geminiConfig->_maxTokens = config.maxTokens;
-  geminiConfig->_reasoningEffort = config.reasoningEffort;
   geminiConfig->_proxy = config.proxy;
   if(!geminiConfig->_apiKey.empty()){
     modelConfigs.push_back(geminiConfig);
@@ -42,7 +40,6 @@ ChatServer::ChatServer(const ServerConfig &config) : _config(config) {
   chatGPTConfig->_apiKey = config.chatGPTAPIKey;
   chatGPTConfig->_temperature = config.temperature;
   chatGPTConfig->_maxTokens = config.maxTokens;
-  chatGPTConfig->_reasoningEffort = config.reasoningEffort;
   chatGPTConfig->_proxy = config.proxy;
   if(!chatGPTConfig->_apiKey.empty()){
     modelConfigs.push_back(chatGPTConfig);
@@ -59,24 +56,25 @@ ChatServer::ChatServer(const ServerConfig &config) : _config(config) {
   INF("start init ChatSDK models...");
   if(modelConfigs.empty()){
     ERR("ChatServer config error, no model config is set");
-    return;
+    abort();
   }
   if (!_sdk->initModels(
     modelConfigs)) {
     ERR("ChatSDK init Failed!!!");
-    return;
+    abort();
   }
   INF("ChatSDK models init success");
 
   _chatServer = std::make_unique<httplib::Server>();
   if (!_chatServer) {
     ERR("ChatServer init Failed!!!");
-    return;
+    abort();
   }
   INF("ChatServer init success!!!");
 }
 
 bool ChatServer::Start() {
+
   if (_isRunning.load()) {
     ERR("ChatServer is already running");
     return false;
@@ -89,6 +87,9 @@ bool ChatServer::Start() {
   // httplib默认首页为index.html,访问 http://host:port 默认访问到index.html文件
   _chatServer->set_mount_point("/", "./www");
 
+  // 先标记为运行中,再启动监听线程;监听若立即失败(如端口被占用),由线程复位
+  _isRunning.store(true);
+
   std::thread ServerThread([this] {
     // listen 是阻塞调用：正常情况只有 Stop() 后才会返回；
     // 若立即返回 false，说明启动失败（如端口被占用），需要复位状态
@@ -97,10 +98,8 @@ bool ChatServer::Start() {
       ERR("ChatServer listen failed on {}:{}", _config.host, _config.port);
       _isRunning.store(false); // 监听失败复位，允许重新 Start()
     }
-   
   });
   ServerThread.detach();
- _isRunning.store(true);
   INF("ChatServer start success!!!");
   return true;
 }
@@ -144,6 +143,22 @@ void ChatServer::handleCreateSessionRequest(const httplib::Request &req,
 
   // 获取模型名称
   std::string modelName = requestJson.get("model", "deepseek-chat").asString();
+
+  // 校验模型是否已配置且可用(防止默认模型未配置时建会话成功、发消息才失败)
+  bool modelAvailable = false;
+  for (const auto &m : _sdk->getAvailableModels()) {
+    if (m._modelName == modelName) {
+      modelAvailable = true;
+      break;
+    }
+  }
+  if (!modelAvailable) {
+    std::string errorJsonStr =
+        buildResponse("model not available: " + modelName, false);
+    resp.status = 400; // 模型不可用
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  }
 
   // 创建会话
   auto sessionId = _sdk->createSession(modelName);
@@ -290,6 +305,8 @@ void ChatServer::handleSendMessageRequest(const httplib::Request &req,
 
   std::string sessionId = requestJson["session_id"].asString();
   std::string message = requestJson["message"].asString();
+  std::string reasoningEffort = requestJson["reasoning_effort"].asString();
+  
   if (sessionId.empty() || message.empty()) {
     std::string errorJsonStr =
         buildResponse("session_id or message is empty", false);
@@ -298,7 +315,18 @@ void ChatServer::handleSendMessageRequest(const httplib::Request &req,
     return;
   }
 
-  auto assistantMessage = _sdk->sendMessage(sessionId, message);
+  // 推理等级安全校验:仅允许 low/medium/high,为空表示使用模型默认
+  if (!reasoningEffort.empty() && reasoningEffort != "low" &&
+      reasoningEffort != "medium" && reasoningEffort != "high") {
+    std::string errorJsonStr =
+        buildResponse("invalid reasoning_effort, allowed: low/medium/high",
+                      false);
+    resp.status = 400; // 参数不合法
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  }
+
+  auto assistantMessage = _sdk->sendMessage(sessionId, message, reasoningEffort);
   if (assistantMessage.empty()) {
     std::string errorJsonStr = buildResponse("send message failed", false);
     resp.status = 500; // 无效请求体
@@ -335,10 +363,23 @@ void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
 
   std::string sessionId = requestJson["session_id"].asString();
   std::string message = requestJson["message"].asString();
+  std::string reasoningEffort = requestJson["reasoning_effort"].asString();
+  
   if (sessionId.empty() || message.empty()) {
     std::string errorJsonStr =
         buildResponse("session_id or message is empty", false);
     resp.status = 500; // 无效请求体
+    resp.set_content(errorJsonStr, "application/json");
+    return;
+  }
+
+  // 推理等级安全校验:仅允许 low/medium/high,为空表示使用模型默认
+  if (!reasoningEffort.empty() && reasoningEffort != "low" &&
+      reasoningEffort != "medium" && reasoningEffort != "high") {
+    std::string errorJsonStr =
+        buildResponse("invalid reasoning_effort, allowed: low/medium/high",
+                      false);
+    resp.status = 400; // 参数不合法
     resp.set_content(errorJsonStr, "application/json");
     return;
   }
@@ -351,8 +392,8 @@ void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
   // set_chunked_content_provider:告诉客户端，响应不是一次性发送的，而是分多次发送的，一般用在实时响应场景或者流式数据传输场景
   resp.set_chunked_content_provider(
       "text/event-stream",
-      [this, sessionId, message](size_t offset,
-                                 httplib::DataSink &sink) -> bool {
+      [this, sessionId, message, reasoningEffort](size_t offset,
+                                                  httplib::DataSink &sink) -> bool {
                                     // 标记是否收到过"流结束"回调，用于区分"正常空回复"和"发送失败"
                                     bool streamFinished = false;
         auto writeChunk = [&](const std::string &chunk, bool last) -> bool {
@@ -381,7 +422,7 @@ void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
         // 说明发送失败（模型不可用/会话无效等），必须主动兜底结束流，
         // 否则客户端会一直等待 [DONE]
         std::string fullResponse =
-            _sdk->sendMessageStream(sessionId, message, writeChunk);
+            _sdk->sendMessageStream(sessionId, message, writeChunk, reasoningEffort);
         if (fullResponse.empty() && !streamFinished) {
           std::string errorEvent =
               "data: {\"error\":\"send message failed\"}\n\n";

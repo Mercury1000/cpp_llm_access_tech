@@ -21,11 +21,6 @@ bool DeepSeekProvider::initModel(
   } else {
     _endpoint = it->second;
   }
-  // 可选参数：AI推理强度（low/medium/high）
-  it = modelConfig.find("reasoning_effort");
-  if (it != modelConfig.end()) {
-    _reasoningEffort = it->second;
-  }
   _isAvailable = true;
   INF("DeepSeekProvider initModel success, endpoint: {}", _endpoint);
   return true;
@@ -71,9 +66,10 @@ std::string DeepSeekProvider::sendMessage(
   requestBody["messages"] = messageArray;
   requestBody["temperature"] = temperature;
   requestBody["max_tokens"] = maxTokens;
-  // AI推理强度：仅配置时传入（OpenAI 兼容的 reasoning_effort）
-  if (!_reasoningEffort.empty()) {
-    requestBody["reasoning_effort"] = _reasoningEffort;
+  // AI推理强度：请求未指定时不下发该字段（OpenAI 兼容的 reasoning_effort）
+  auto itReasoning = requestParam.find("reasoning_effort");
+  if (itReasoning != requestParam.end() && !itReasoning->second.empty()) {
+    requestBody["reasoning_effort"] = itReasoning->second;
   }
 
   // 5. 序列化请求体
@@ -122,7 +118,7 @@ std::string DeepSeekProvider::sendMessage(
     }
   }
   ERR("DeepSeekProvider sendMessage POST response body parse failed, error");
-  return "deepseek response json parse failed";
+  return "";
 }
 std::string DeepSeekProvider::sendMessageStream(
     const std::vector<Message> &messages,
@@ -160,9 +156,10 @@ std::string DeepSeekProvider::sendMessageStream(
   requestBody["temperature"] = temperature;
   requestBody["max_tokens"] = maxTokens;
   requestBody["stream"] = true; // 不要忘记开启流式响应
-  // AI推理强度：仅配置时传入（OpenAI 兼容的 reasoning_effort）
-  if (!_reasoningEffort.empty()) {
-    requestBody["reasoning_effort"] = _reasoningEffort;
+  // AI推理强度：请求未指定时不下发该字段（OpenAI 兼容的 reasoning_effort）
+  auto itReasoning = requestParam.find("reasoning_effort");
+  if (itReasoning != requestParam.end() && !itReasoning->second.empty()) {
+    requestBody["reasoning_effort"] = itReasoning->second;
   }
   // 5. 序列化请求体
   Json::StreamWriterBuilder builder;

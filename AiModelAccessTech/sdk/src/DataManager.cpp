@@ -24,6 +24,12 @@ DataManager::~DataManager() {
 // 初始化数据库 --- 创建数据库表
 bool DataManager::InitDataBase() {
 
+  // 开启外键约束,使 messages 表的 ON DELETE CASCADE 生效(删除会话时自动级联删除其消息)
+  if (!sqlExecute("PRAGMA foreign_keys = ON;")) {
+    ERR("开启外键约束失败");
+    return false;
+  }
+
   // 创建会话表
   std::string createSessionTable = R"(
         CREATE TABLE IF NOT EXISTS sessions (
@@ -128,7 +134,7 @@ DataManager::GetSession(const std::string &sessionId) const {
 
   // 执行查询操作
   ret = sqlite3_step(stmt);
-  if (ret != SQLITE_DONE) {
+  if (ret != SQLITE_ROW) {
     ERR("getSession - 执行语句失败：{}", sqlite3_errmsg(_db));
     sqlite3_finalize(stmt);
     return nullptr;
@@ -332,7 +338,7 @@ size_t DataManager::GetSessionCount() const {
   }
   // 执行查询操作
   ret = sqlite3_step(stmt);
-  if (ret != SQLITE_DONE) {
+  if (ret != SQLITE_ROW) {
     ERR("GetSessionCount - 执行语句失败：{}", sqlite3_errmsg(_db));
     sqlite3_finalize(stmt);
     return 0;

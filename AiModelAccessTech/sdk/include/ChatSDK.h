@@ -21,11 +21,13 @@ public:
 
   // 发送消息 - 全量返回
   std::string sendMessage(const std::string &sessionId,
-                          const std::string &message);
+                          const std::string &message,
+                          const std::string &reasoningEffort = "");
   // 发送消息 - 流式返回
   std::string
   sendMessageStream(const std::string &sessionId, const std::string &message,
-                    std::function<void(const std::string &, bool)> callback);
+                    std::function<void(const std::string &, bool)> callback,
+                    const std::string &reasoningEffort = "");
 
 private:
   // 注册所支持的模型

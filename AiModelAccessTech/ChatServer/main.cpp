@@ -27,7 +27,6 @@ DEFINE_string(log_level, "info", "日志级别: debug/info/warn/error/off");
 
 DEFINE_double(temperature, 0.7, "模型温度参数,取值范围[0.0, 2.0]");
 DEFINE_int32(max_tokens, 2048, "模型单次生成的最大 token 数");
-DEFINE_string(reasoning_effort, "", "AI推理强度(low/medium/high),为空使用模型默认");
 DEFINE_string(proxy, "", "HTTP代理地址(host:port 格式),为空表示不走代理");
 
 DEFINE_string(ollama_model_name, "", "Ollama 本地模型名称,不能为空");
@@ -96,7 +95,6 @@ void printUsage(const char *prog) {
       << "  --log_level=<级别>         日志级别: debug/info/warn/error/off(默认 info)\n"
       << "  --temperature=<值>         模型温度,取值范围 0.0~2.0(默认 0.7)\n"
       << "  --max_tokens=<数量>        模型最大生成 token 数(默认 2048)\n"
-      << "  --reasoning_effort=<级别>  AI推理强度: low/medium/high(默认使用模型默认)\n"
       << "  --proxy=<地址>             HTTP代理,host:port 格式(默认不走代理)\n"
       << "  --ollama_model_name=<名>   Ollama 模型名称(可选,启用本地模型时必填)\n"
       << "  --ollama_model_desc=<描述> Ollama 模型描述(可选,启用本地模型时必填)\n"
@@ -232,7 +230,6 @@ int main(int argc, char **argv) {
   config.logLevel = toUpper(FLAGS_log_level);
   config.temperature = FLAGS_temperature;
   config.maxTokens = FLAGS_max_tokens;
-  config.reasoningEffort = FLAGS_reasoning_effort;
   config.proxy = FLAGS_proxy;
   config.deepseekAPIKey = deepseekKey;
   config.chatGPTAPIKey = chatGPTKey;
@@ -249,7 +246,6 @@ int main(int argc, char **argv) {
   INF("  日志级别: {}", config.logLevel);
   INF("  温度值: {}", config.temperature);
   INF("  最大Token: {}", config.maxTokens);
-  INF("  推理强度: {}", (config.reasoningEffort.empty() ? "默认" : config.reasoningEffort));
   INF("  HTTP代理: {}", (config.proxy.empty() ? "未设置" : config.proxy));
   INF("  DeepSeek API Key: {}", (config.deepseekAPIKey.empty() ? "未设置" : "已设置"));
   INF("  ChatGPT API Key: {}", (config.chatGPTAPIKey.empty() ? "未设置" : "已设置"));
@@ -269,12 +265,20 @@ int main(int argc, char **argv) {
   }
   INF("AIChatServer started on {}:{}", FLAGS_host, FLAGS_port);
 
-  // 阻塞直到收到退出信号
-  while (g_running.load()) {
+  // 阻塞直到收到退出信号,或服务器意外退出(如监听失败)
+  while (g_running.load() && server.IsRunning()) {
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
   }
 
-  server.Stop();
-  INF("AIChatServer stopped");
-  return 0;
+  // 因退出信号而停止;若监听已失败(IsRunning 为 false),detach 线程已复位状态并打印错误
+  if (server.IsRunning()) {
+    server.Stop();
+  }
+
+  if (!g_running.load()) {
+    INF("AIChatServer stopped");
+    return 0;
+  }
+  ERR("AIChatServer 监听失败退出");
+  return EXIT_FAILURE;
 }

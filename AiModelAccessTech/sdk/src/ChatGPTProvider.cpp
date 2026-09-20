@@ -30,11 +30,6 @@ bool ChatGPTProvider::initModel(
     _proxyPort = 0;
     parseProxy(it->second, _proxyHost, _proxyPort);
   }
-  // 可选参数：AI推理强度（low/medium/high）
-  it = modelConfig.find("reasoning_effort");
-  if (it != modelConfig.end()) {
-    _reasoningEffort = it->second;
-  }
   _isAvailable = true;
   INF("ChatGPTProvider initModel success, endpoint: {}", _endpoint);
   return true;
@@ -76,9 +71,14 @@ std::string ChatGPTProvider::sendMessage(
     message["content"] = msg._content;
     messageArray.append(message);
   }
-  // 推理等级：配置了推理强度才使用，否则保持 none（不推理）
+  // 推理等级：请求未指定推理强度时保持 none（不推理）
+  auto itReasoning = requestParam.find("reasoning_effort");
+  std::string reasoningEffort =
+      (itReasoning != requestParam.end() && !itReasoning->second.empty())
+          ? itReasoning->second
+          : "";
   Json::Value reasoning;
-  reasoning["effort"] = _reasoningEffort.empty() ? "none" : _reasoningEffort;
+  reasoning["effort"] = reasoningEffort.empty() ? "none" : reasoningEffort;
 
   // 构建请求头
   httplib::Headers headers = {
@@ -182,9 +182,14 @@ std::string ChatGPTProvider::sendMessageStream(
   requestBody["temperature"] = temperature;
   requestBody["max_output_tokens"] = max_output_tokens;
   requestBody["stream"] = true;
-  // 推理等级：配置了推理强度才使用，否则保持 none（不推理）
+  // 推理等级：请求未指定推理强度时保持 none（不推理）
+  auto itReasoning = requestParam.find("reasoning_effort");
+  std::string reasoningEffort =
+      (itReasoning != requestParam.end() && !itReasoning->second.empty())
+          ? itReasoning->second
+          : "";
   Json::Value reasoning;
-  reasoning["effort"] = _reasoningEffort.empty() ? "none" : _reasoningEffort;
+  reasoning["effort"] = reasoningEffort.empty() ? "none" : reasoningEffort;
   requestBody["reasoning"] = reasoning;
 
   // 序列化

@@ -27,11 +27,6 @@ bool GeminiProvider::initModel(
     _proxyPort = 0;
     parseProxy(it->second, _proxyHost, _proxyPort);
   }
-  // 可选参数：AI推理强度（low/medium/high）
-  it = modelConfig.find("reasoning_effort");
-  if (it != modelConfig.end()) {
-    _reasoningEffort = it->second;
-  }
   _isAvailable = true;
   INF("GeminiProvider initModel success, endpoint: {}", _endpoint);
   return true;
@@ -78,9 +73,10 @@ std::string GeminiProvider::sendMessage(
   requestBody["messages"] = messageArray;
   requestBody["temperature"] = temperature;
   requestBody["max_tokens"] = max_tokens;
-  // AI推理强度：仅配置时传入（OpenAI 兼容的 reasoning_effort）
-  if (!_reasoningEffort.empty()) {
-    requestBody["reasoning_effort"] = _reasoningEffort;
+  // AI推理强度：请求未指定时不下发该字段（OpenAI 兼容的 reasoning_effort）
+  auto itReasoning = requestParam.find("reasoning_effort");
+  if (itReasoning != requestParam.end() && !itReasoning->second.empty()) {
+    requestBody["reasoning_effort"] = itReasoning->second;
   }
 
   Json::StreamWriterBuilder builder;
@@ -163,9 +159,10 @@ std::string GeminiProvider::sendMessageStream(
   requestBody["temperature"] = temperature;
   requestBody["max_tokens"] = max_tokens;
   requestBody["stream"] = true;
-  // AI推理强度：仅配置时传入（OpenAI 兼容的 reasoning_effort）
-  if (!_reasoningEffort.empty()) {
-    requestBody["reasoning_effort"] = _reasoningEffort;
+  // AI推理强度：请求未指定时不下发该字段（OpenAI 兼容的 reasoning_effort）
+  auto itReasoning = requestParam.find("reasoning_effort");
+  if (itReasoning != requestParam.end() && !itReasoning->second.empty()) {
+    requestBody["reasoning_effort"] = itReasoning->second;
   }
 
   Json::StreamWriterBuilder builder;

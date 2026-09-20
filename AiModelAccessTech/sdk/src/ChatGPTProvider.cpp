@@ -150,7 +150,7 @@ std::string ChatGPTProvider::sendMessage(
 std::string ChatGPTProvider::sendMessageStream(
     const std::vector<Message> &messages,
     const std::map<std::string, std::string> &requestParam,
-    std::function<void(const std::string &, bool)> callback) {
+    std::function<void(const std::string &, bool, bool)> callback) {
   // 1. 检测模型是否可用
   if (!isAvailable()) {
     ERR("ChatGPTProvider sendMessage model not available");
@@ -271,10 +271,22 @@ std::string ChatGPTProvider::sendMessageStream(
         continue;
       }
 
-      if (eventType == "response.output_text.delta") {
+      if (eventType == "response.reasoning_summary_text.delta" ||
+          eventType == "response.reasoning_text.delta") {
+        // 思考链片段（推理摘要/思考原文）：单独回调，不计入正文
+        if (chunk.isMember("delta") && chunk["delta"].isString()) {
+          std::string reasoning = chunk["delta"].asString();
+          if (!reasoning.empty()) {
+            callback(reasoning, true, false);
+          }
+        }
+      } else if (eventType == "response.output_text.delta") {
         if (chunk.isMember("delta") && chunk["delta"].isString()) {
           auto delta = chunk["delta"].asString();
-          callback(delta, false);
+          if (delta.empty()) {
+            continue;
+          }
+          callback(delta, false, false);
         } else {
           ERR("ChatGPTProvider sendMessageStream delta chunk not contain "
               "delta field");
@@ -293,7 +305,7 @@ std::string ChatGPTProvider::sendMessageStream(
 
       } else if (eventType == "response.completed") {
         streamFinish = true;
-        callback("", true);
+        callback("", false, true);
         return true;
       }
     }
@@ -319,7 +331,7 @@ std::string ChatGPTProvider::sendMessageStream(
 
   if (!streamFinish) {
     WRN("stream ended without response.completed");
-    callback("", true);
+    callback("", false, true);
   }
 
   return fullResponse;

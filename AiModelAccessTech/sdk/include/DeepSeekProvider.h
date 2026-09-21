@@ -25,7 +25,7 @@ public:
   std::string sendMessageStream(
       const std::vector<Message> &messages,
       const std::map<std::string, std::string> &requestParam,
-      std::function<void(const std::string &, bool)> callback) override;
+      std::function<void(const std::string &, bool, bool)> callback) override;
 };
 
 } // namespace ai_chat_sdk

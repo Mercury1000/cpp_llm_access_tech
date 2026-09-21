@@ -27,7 +27,8 @@ public:
   sendMessageStream(const std::string &modelName,
                     const std::vector<Message> &messages,
                     const std::map<std::string, std::string> &requestParam,
-                    std::function<void(const std::string &, bool)> &callback);
+                    std::function<void(const std::string &, bool, bool)>
+                        &callback);
 
 private:
   std::map<std::string, std::unique_ptr<LLMProvider>> _providers;

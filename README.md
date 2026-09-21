@@ -80,7 +80,7 @@ sudo make install         # 安装到系统目录
 
 ### 4.1 类关系
 
-![image-20260918200352148](./image.png)
+![image-20260918200352148](docs/image/image.png)
 
 - `ChatSDK`：对外主入口类，组合 `SessionManager`（会话管理）与 `LLMManager`（模型管理）
 - `Config`：模型公共配置基类，`APIConfig`（云端 API 模型）与 `OllamaConfig`（本地模型）继承自它

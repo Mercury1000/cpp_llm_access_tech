@@ -24,7 +24,7 @@ public:
   virtual std::string sendMessageStream(
       const std::vector<Message> &messages,
       const std::map<std::string, std::string> &requestParam,
-      std::function<void(const std::string &, bool, bool)> callback) override;
+      std::function<void(const std::string &, bool)> callback) override;
 
 private:
   std::string _modelName;

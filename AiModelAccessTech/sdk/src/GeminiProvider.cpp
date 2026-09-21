@@ -129,7 +129,7 @@ std::string GeminiProvider::sendMessage(
 std::string GeminiProvider::sendMessageStream(
     const std::vector<Message> &messages,
     const std::map<std::string, std::string> &requestParam,
-    std::function<void(const std::string &, bool, bool)> callback) {
+    std::function<void(const std::string &, bool)> callback) {
   // 1. 检测模型是否可用
   if (!isAvailable()) {
     ERR("GeminiProvider sendMessage model not available");
@@ -220,7 +220,7 @@ std::string GeminiProvider::sendMessageStream(
 
         if (modelResponse == "[DONE]") {
           streamFinish = true;
-          callback("", false, true);
+          callback("", true);
           return true;
         }
 
@@ -233,32 +233,12 @@ std::string GeminiProvider::sendMessageStream(
                                   &parseError)) {
           if (responseBody.isMember("choices") &&
               responseBody["choices"].isArray() &&
-              !responseBody["choices"].empty() &&
-              responseBody["choices"][0].isMember("delta")) {
-            const Json::Value &delta = responseBody["choices"][0]["delta"];
-
-            // 思考链片段：OpenAI 兼容层字段 reasoning_content（部分网关为 reasoning）
-            std::string reasoning;
-            if (delta.isMember("reasoning_content") &&
-                delta["reasoning_content"].isString()) {
-              reasoning = delta["reasoning_content"].asString();
-            } else if (delta.isMember("reasoning") &&
-                       delta["reasoning"].isString()) {
-              reasoning = delta["reasoning"].asString();
-            }
-            if (!reasoning.empty()) {
-              callback(reasoning, true, false);
-            }
-
-            // 正文片段，空片段（思考阶段/role块）不回调
-            if (delta.isMember("content") && delta["content"].isString()) {
-              std::string replyContent = delta["content"].asString();
-              if (!replyContent.empty()) {
-                INF("GeminiProvider response text: {}", replyContent);
-                fullResponse += replyContent;
-                callback(replyContent, false, false);
-              }
-            }
+              !responseBody["choices"].empty()) {
+            std::string replyContent =
+                responseBody["choices"][0]["delta"]["content"].asString();
+            INF("GeminiProvider response text: {}", replyContent);
+            fullResponse += replyContent;
+            callback(replyContent, false);
           }
         } else {
           WRN("GeminiProvider sendMessageStream parse response failed:{}",
@@ -288,7 +268,7 @@ std::string GeminiProvider::sendMessageStream(
 
   if (!streamFinish) {
     WRN("stream ended without [DONE] marker");
-    callback("", false, true);
+    callback("", true);
   }
 
   return fullResponse;

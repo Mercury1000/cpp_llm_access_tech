@@ -125,7 +125,7 @@ std::string OllamaLLMProvider::sendMessage(
 std::string OllamaLLMProvider::sendMessageStream(
     const std::vector<Message> &messages,
     const std::map<std::string, std::string> &requestParam,
-    std::function<void(const std::string &, bool)> callback) {
+    std::function<void(const std::string &, bool, bool)> callback) {
   // 1. 检测模型是否可用
   if (!isAvailable()) {
     ERR("OllamaLLMProvider::sendMessage: model not available");
@@ -224,7 +224,7 @@ std::string OllamaLLMProvider::sendMessageStream(
       // 处理结束标记
       if (chunkJson.get("done", true).asBool()) {
         streamFinish = true;
-        callback("", true);
+        callback("", false, true);
         break;
       }
       // 提取数据
@@ -233,7 +233,7 @@ std::string OllamaLLMProvider::sendMessageStream(
         std::string content = chunkJson["message"]["content"].asString();
         fullResponse += content;
         INF("OllamaLLMProvider sendMessageStream : content : {}", content);
-        callback(content, false);
+        callback(content, false, false);
       }
     }
 
@@ -255,7 +255,7 @@ std::string OllamaLLMProvider::sendMessageStream(
 
   if (!streamFinish) {
     WRN("stream ended without [DONE] marker");
-    callback("", true);
+    callback("", false, true);
   }
 
   return fullResponse;

@@ -26,11 +26,9 @@ public:
   virtual std::string sendMessageStream(
       const std::vector<Message> &messages,
       const std::map<std::string, std::string> &requestParam,
-      std::function<void(const std::string &, bool, bool)>
-          callback) = 0; // callback(chunk, isReasoning, last):
-                         // chunk：本次增量文本；
-                         // isReasoning：true=思考链片段，false=正文片段；
-                         // last：true=流结束（此时 chunk 为空）
+      std::function<void(const std::string &, bool)>
+          callback) = 0; // callback:
+                         // 对模型返回的增量数据如何处理，第一个参数为增量数据，第二个参数为是否为最后一个增量数据
 protected:
   bool _isAvailable = false; // 标记模型是否有效
   std::string _apiKey;       // API密钥

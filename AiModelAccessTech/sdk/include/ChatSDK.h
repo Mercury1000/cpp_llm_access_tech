@@ -24,11 +24,9 @@ public:
                           const std::string &message,
                           const std::string &reasoningEffort = "");
   // 发送消息 - 流式返回
-  // callback(chunk, isReasoning, last)：isReasoning=true 表示模型思考链片段
   std::string
   sendMessageStream(const std::string &sessionId, const std::string &message,
-                    std::function<void(const std::string &, bool, bool)>
-                        callback,
+                    std::function<void(const std::string &, bool)> callback,
                     const std::string &reasoningEffort = "");
 
 private:

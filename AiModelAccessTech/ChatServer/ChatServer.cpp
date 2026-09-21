@@ -398,20 +398,14 @@ void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
                                                   httplib::DataSink &sink) -> bool {
                                     // 标记是否收到过"流结束"回调，用于区分"正常空回复"和"发送失败"
                                     bool streamFinished = false;
-        auto writeChunk = [&](const std::string &chunk, bool isReasoning,
-                              bool last) -> bool {
-          // 空内容不产生 data 行（Provider 层已过滤空片段，这里兜底）
-          if (!chunk.empty()) {
-            // valueToQuotedString 对 chunk 做 JSON 转义，防止换行/引号破坏 SSE 格式；
-            // 中文会转成 \uXXXX，前端 JSON.parse 时自动还原
-            std::string quoted = Json::valueToQuotedString(chunk.c_str());
-            // 思考链用 SSE 命名事件 reasoning 下发，正文走默认 message 事件
-            std::string SSEstring =
-                isReasoning ? ("event: reasoning\ndata: " + quoted + "\n\n")
-                            : ("data: " + quoted + "\n\n");
-            // 将模型返回的chunk写入响应流,立即发送SSE数据到客户端
-            sink.write(SSEstring.c_str(), SSEstring.size());
-          }
+        auto writeChunk = [&](const std::string &chunk, bool last) -> bool {
+          // 将chunk转换为SSE格式
+          //  Json::valueToQuotedString:
+          //  对chunk进行Json转换，目的防止chunk中包含一些特殊字符来破坏数据格式，比如：在chunk中包含了两个连续的换行，就会影响SSE数据格式
+          std::string SSEstring =
+              "data: " + Json::valueToQuotedString(chunk.c_str()) + "\n\n";
+          // 将模型返回的chunk写入响应流,立即发送SSE数据到客户端
+          sink.write(SSEstring.c_str(), SSEstring.size());
           if (last) {
             streamFinished = true; // 收到结束回调
             std::string doneData = "data: [DONE]\n\n";
@@ -422,10 +416,10 @@ void ChatServer::handleSendMessageStreamRequest(const httplib::Request &req,
           return true;
         };
 
-        // 先发一条 SSE 注释行作为连接保活，避免客户端长时间等待；
-        // 注释行不以 data: 开头，前端按 data 事件解析时会自动忽略
-        std::string ping = ": connected\n\n";
-        sink.write(ping.c_str(), ping.size());
+        // 先给客户端发送一个空的数据块，避免客户端长时间的等待
+        if (!writeChunk("", false)) {
+            return false;
+          }
         // 正常结束会回调 ("" , true)；若返回空串且没有结束回调，
         // 说明发送失败（模型不可用/会话无效等），必须主动兜底结束流，
         // 否则客户端会一直等待 [DONE]
